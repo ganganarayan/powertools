@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title><%= title %></title>
+<link rel="stylesheet" href="/styles.css?v=<%= site.assetVersion %>">
+<style>
+  .adm-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+  .adm-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:6px; }
+  .adm-top h1 { font-size: 1.5rem; font-weight: 800; }
+  .adm-sub { color: var(--muted); font-size:.9rem; margin: 2px 0 20px; }
+  .ranges { display:flex; gap:6px; }
+  .ranges a { font-size:.85rem; font-weight:600; padding:7px 12px; border-radius:10px; border:1px solid var(--border); color:var(--muted); }
+  .panel { background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-sm); padding:18px 18px; box-shadow: var(--shadow); margin-bottom:16px; }
+  .panel h2 { font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--brand); margin-bottom:14px; font-weight:700; }
+  table.recent { width:100%; border-collapse:collapse; font-size:.85rem; }
+  table.recent th, table.recent td { text-align:left; padding:8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.recent th { color:var(--muted); font-weight:600; text-transform:uppercase; font-size:.72rem; letter-spacing:.04em; }
+  .scroll { overflow-x:auto; }
+  .secret { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:.8rem; word-break:break-all; }
+  .secret span { filter: blur(4px); cursor:pointer; }
+  .secret span.shown { filter:none; }
+  .notice { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-left:3px solid var(--accent); border-radius: var(--radius-sm); padding:12px 16px; margin-bottom:16px; }
+  form.add { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  form.add label { display:flex; flex-direction:column; gap:4px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  form.add input { font-size:.9rem; padding:7px 9px; border:1px solid var(--border); border-radius:8px; background: var(--bg); color: var(--text); }
+  .small { font-size:.8rem; padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; }
+  pre.snip { background: var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:.8rem; overflow-x:auto; white-space:pre; }
+</style>
+</head>
+<body>
+<div class="adm-wrap">
+  <div class="adm-top">
+    <h1>Sites &amp; keys</h1>
+    <div class="ranges"><a href="/admin">Back to dashboard</a></div>
+  </div>
+  <p class="adm-sub">The allowed site list. Browser and edge events are accepted only from a site's hosts; signups need the site secret in the <b>X-Site-Secret</b> header. Hosts accept a leading *. wildcard.</p>
+  <% if (msg) { %><div class="notice"><%= msg %></div><% } %>
+  <% if (!ready) { %><div class="notice"><b>Storage not ready.</b> Sites cannot be edited until the database is available.</div><% } %>
+
+  <div class="panel">
+    <h2>Sites</h2>
+    <div class="scroll"><table class="recent">
+      <thead><tr><th>Key</th><th>Name</th><th>Hosts</th><th>Secret (click to show)</th><th>Updated (IST)</th><th></th></tr></thead>
+      <tbody>
+        <% sites.forEach(function(s){ %>
+        <tr>
+          <td><b><%= s.key %></b></td>
+          <td><%= s.name %></td>
+          <td style="max-width:320px;"><%= s.hosts %></td>
+          <td class="secret"><span onclick="this.classList.toggle('shown')"><%= s.secret %></span></td>
+          <td style="white-space:nowrap;"><%= fmt(s.updated_ts) %></td>
+          <td><form method="post" action="/admin/sites/<%= encodeURIComponent(s.key) %>/rotate" onsubmit="return confirm('Make a new secret for <%= s.key %>? The old one stops working at once.');"><button class="small" type="submit">New secret</button></form></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Add or edit a site</h2>
+    <form class="add" method="post" action="/admin/sites">
+      <label>Key<input name="key" placeholder="e.g. assess360" required pattern="[a-z0-9][a-z0-9-]{1,39}"></label>
+      <label>Name<input name="name" placeholder="Display name"></label>
+      <label style="flex:1 1 320px;">Hosts (comma separated)<input name="hosts" placeholder="app.example.com, *.example.pages.dev" style="width:100%;"></label>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+    <p class="adm-sub" style="margin-top:10px;">Saving an existing key updates its name and hosts; the secret is kept.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Snippets</h2>
+    <p class="adm-sub">Full guide: docs/analytics-integration.md in the powertools repo.</p>
+    <pre class="snip">&lt;!-- any page: click tracking + cross-domain attribution --&gt;
+&lt;script src="<%= collector %>/a.js" data-site="SITE_KEY" defer&gt;&lt;/script&gt;
+
+# signup, from the app's server
+curl -X POST <%= collector %>/api/event \
+  -H "Content-Type: application/json" -H "X-Site-Secret: SITE_SECRET" \
+  -d '{"type":"signup","site":"SITE_KEY","email_hash":"&lt;sha256 of lowercased email&gt;","vid":"&lt;vid from the landing URL&gt;","utm_source":"..."}'</pre>
+  </div>
+</div>
+</body>
+</html>

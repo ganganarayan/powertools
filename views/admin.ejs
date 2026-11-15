@@ -7,27 +7,39 @@
 <title><%= title %></title>
 <link rel="stylesheet" href="/styles.css?v=<%= site.assetVersion %>">
 <style>
-  .adm-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+  .adm-wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 64px; }
   .adm-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:6px; }
   .adm-top h1 { font-size: 1.5rem; font-weight: 800; }
-  .adm-sub { color: var(--muted); font-size:.9rem; margin: 2px 0 20px; }
-  .ranges { display:flex; gap:6px; }
-  .ranges a { font-size:.85rem; font-weight:600; padding:7px 12px; border-radius:10px; border:1px solid var(--border); color:var(--muted); }
+  .adm-sub { color: var(--muted); font-size:.9rem; margin: 2px 0 16px; }
+  .ranges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .ranges a, .ranges button { font-size:.85rem; font-weight:600; padding:7px 12px; border-radius:10px; border:1px solid var(--border); color:var(--muted); background:transparent; cursor:pointer; }
   .ranges a.active { background: var(--brand); border-color: var(--brand); color:#fff; }
   .ranges a:hover { text-decoration:none; color: var(--text); }
   .ranges a.active:hover { color:#fff; }
-  .kpis { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:14px; margin-bottom:22px; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-sm); padding:14px 16px; box-shadow: var(--shadow); margin-bottom:18px; }
+  .filters label { display:flex; flex-direction:column; gap:4px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .filters input, .filters select { font-size:.9rem; padding:7px 9px; border:1px solid var(--border); border-radius:8px; background: var(--bg); color: var(--text); min-width:0; }
+  .filters input.d { width:118px; }
+  .filters input.u { width:130px; }
+  .filters .btn { padding:8px 14px; font-size:.85rem; }
+  .kpis { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:14px; margin-bottom:18px; }
   .kpi { background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-sm); padding:16px 18px; box-shadow: var(--shadow); }
   .kpi .k-n { font-size:1.9rem; font-weight:800; line-height:1.1; }
   .kpi .k-l { color:var(--muted); font-size:.82rem; margin-top:4px; text-transform:uppercase; letter-spacing:.05em; }
-  .panel { background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-sm); padding:18px 18px; box-shadow: var(--shadow); }
-  .panel h2 { font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--brand); margin-bottom:14px; font-weight:700; }
+  .panel { background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-sm); padding:18px 18px; box-shadow: var(--shadow); margin-bottom:16px; }
+  .panel h2 { font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--brand); margin-bottom:6px; font-weight:700; }
+  .panel .hint { color:var(--muted); font-size:.8rem; margin-bottom:12px; }
   .grid2 { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); gap:16px; margin-bottom:16px; }
+  .grid2 .panel { margin-bottom:0; }
   .chart { display:flex; align-items:flex-end; gap:4px; height:150px; padding-top:8px; }
   .chart .col { flex:1 1 0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; min-width:0; }
-  .chart .col .bar { width:70%; max-width:26px; background: linear-gradient(180deg, var(--brand-2), var(--brand)); border-radius:4px 4px 0 0; min-height:2px; }
+  .chart .col .stack { width:70%; max-width:26px; display:flex; flex-direction:column; justify-content:flex-end; }
+  .chart .col .bar { width:100%; background: linear-gradient(180deg, var(--brand-2), var(--brand)); min-height:0; }
+  .chart .col .bar.bot { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+  .chart .col .stack > :first-child { border-radius:4px 4px 0 0; }
   .chart .col .d { font-size:.62rem; color:var(--muted); white-space:nowrap; transform: rotate(-45deg); transform-origin: top left; }
-  .chart-x { display:flex; gap:4px; margin-top:20px; }
+  .legend { display:flex; gap:14px; font-size:.78rem; color:var(--muted); margin-top:26px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
   .bar-row { display:grid; grid-template-columns: minmax(0,1fr) 120px 52px; align-items:center; gap:10px; margin-bottom:8px; }
   .bar-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.9rem; color:var(--text); }
   .bar-track { background: color-mix(in srgb, var(--brand) 12%, transparent); border-radius:6px; height:10px; overflow:hidden; }
@@ -35,88 +47,242 @@
   .bar-n { text-align:right; font-variant-numeric: tabular-nums; font-weight:700; font-size:.9rem; }
   .empty { color:var(--muted); font-size:.9rem; padding:8px 0; }
   table.recent { width:100%; border-collapse:collapse; font-size:.85rem; }
-  table.recent th, table.recent td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  table.recent th, table.recent td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); white-space:nowrap; vertical-align:top; }
   table.recent th { color:var(--muted); font-weight:600; text-transform:uppercase; font-size:.72rem; letter-spacing:.04em; }
   table.recent td.k { font-weight:700; }
+  table.recent td.n, table.recent th.n { text-align:right; font-variant-numeric: tabular-nums; }
+  table.recent td.w { white-space:normal; word-break:break-all; max-width:440px; }
+  table.recent tr.total td { font-weight:800; border-top:2px solid var(--border); }
   .scroll { overflow-x:auto; }
   .tag { display:inline-block; font-size:.72rem; padding:2px 8px; border-radius:999px; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand-ink); font-weight:600; }
-  .notice { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-left:3px solid var(--accent); border-radius: var(--radius-sm); padding:16px 18px; color:var(--text); }
+  .tag.bot { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--text); }
+  .tag.signup { background: color-mix(in srgb, #16a34a 18%, transparent); color:#15803d; }
+  .muted { color: var(--muted); }
+  .notice { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-left:3px solid var(--accent); border-radius: var(--radius-sm); padding:14px 18px; color:var(--text); margin-bottom:16px; }
   .notice code { font-size:.85rem; }
+  .funnel { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:12px; }
+  .fstep { border:1px solid var(--border); border-radius: var(--radius-sm); padding:14px 16px; }
+  .fstep .k-n { font-size:1.6rem; font-weight:800; }
+  .fstep .k-l { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; }
+  .fstep .pct { font-size:.85rem; color: var(--brand-ink); font-weight:700; margin-top:4px; }
 </style>
 </head>
 <body>
+<%
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function num(n){ return Number(n||0).toLocaleString('en-IN'); }
+  function pct(a,b){ a=Number(a||0); b=Number(b||0); return b>0 ? (a/b*100).toFixed(1)+'%' : '-'; }
+  function dash(v){ return (v===null||v===undefined||v==='') ? '<span class="muted">-</span>' : esc(v); }
+  function qs(over){
+    var p = { site:f.site, traffic:f.traffic, utm_source:f.utm_source, utm_medium:f.utm_medium, utm_campaign:f.utm_campaign };
+    if (f.days === null) { p.from = f.fromText; p.to = f.toText; } else { p.days = String(f.days); }
+    for (var k in over) { p[k] = over[k]; }
+    if (over.days !== undefined) { delete p.from; delete p.to; }
+    return Object.keys(p).filter(function(k){ return p[k] !== '' && p[k] !== null && p[k] !== undefined; })
+      .map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(p[k]); }).join('&');
+  }
+  function bars(list){
+    if(!list || !list.length) return '<div class="empty">No data yet.</div>';
+    var max = Math.max.apply(null, list.map(function(r){return r.n;}).concat([1]));
+    return list.map(function(r){
+      var w = Math.max(2, Math.round(r.n / max * 100));
+      return '<div class="bar-row"><span class="bar-label" title="'+esc(r.label)+'">'+esc(r.label)+'</span>'
+           + '<span class="bar-track"><span class="bar-fill" style="width:'+w+'%"></span></span>'
+           + '<span class="bar-n">'+num(r.n)+'</span></div>';
+    }).join('');
+  }
+  function fullUrl(path, query){ return (path || '/') + (query ? '?' + query : ''); }
+  function utmCell(r){ return [r.s, r.m, r.c, r.t, r.n2].map(function(v){ return dash(v); }); }
+  function shortRef(u){ return u ? String(u).slice(0, 14) : ''; }
+  function istDay(d){ var p = String(d).split('-'); return p.length === 3 ? p[2]+'-'+p[1] : d; }
+  function istDayFull(d){ var p = String(d).split('-'); return p.length === 3 ? p[2]+'-'+p[1]+'-'+p[0] : d; }
+  var trafficLabel = { human: 'humans only', bot: 'bots only', all: 'humans + bots' }[f.traffic];
+%>
 <div class="adm-wrap">
   <div class="adm-top">
-    <div>
-      <h1>Analytics · Power Tools for Business</h1>
-    </div>
+    <div><h1>Analytics · all sites</h1></div>
     <div class="ranges">
-      <% ['1','7','30','0'].forEach(function(d){ var lbl = d==='1'?'24h':(d==='0'?'All':d+'d'); %>
-        <a class="<%= String(days === (d==='0'?0:Number(d))) ? 'active' : '' %>" href="/admin?days=<%= d %>"><%= lbl %></a>
+      <% ['1','7','30','90','0'].forEach(function(d){ var lbl = d==='1'?'24h':(d==='0'?'All':d+'d'); %>
+        <a class="<%= (f.days !== null && String(f.days) === d) ? 'active' : '' %>" href="/admin?<%= qs({ days: d }) %>"><%= lbl %></a>
       <% }); %>
-      <form method="post" action="/admin/logout" style="display:inline;">
-        <button type="submit" class="ranges-signout" style="font-size:.85rem;font-weight:600;padding:7px 12px;border-radius:10px;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;">Sign out</button>
-      </form>
+      <a href="/admin/sites">Sites &amp; keys</a>
+      <form method="post" action="/admin/logout" style="display:inline;"><button type="submit">Sign out</button></form>
     </div>
   </div>
-  <p class="adm-sub">First-party tracking · times shown in UTC · IPs are hashed, never stored raw · <a href="/">← back to site</a></p>
+  <p class="adm-sub">Every site side by side · times in IST (DD-MM-YYYY HH:MM) · IPs hashed, emails hashed, never stored raw · now <%= nowText %></p>
+
+  <form class="filters" method="get" action="/admin">
+    <label>From<input class="d" name="from" placeholder="DD-MM-YYYY" value="<%= f.fromText %>" pattern="\d{1,2}-\d{1,2}-\d{4}"></label>
+    <label>To<input class="d" name="to" placeholder="DD-MM-YYYY" value="<%= f.toText %>" pattern="\d{1,2}-\d{1,2}-\d{4}"></label>
+    <label>Site<select name="site"><option value="">All sites</option><% siteKeys.forEach(function(k){ %><option value="<%= k %>" <%= f.site === k ? 'selected' : '' %>><%= k %></option><% }); %></select></label>
+    <label>Traffic<select name="traffic">
+      <option value="all" <%= f.traffic==='all'?'selected':'' %>>Humans + bots</option>
+      <option value="human" <%= f.traffic==='human'?'selected':'' %>>Humans</option>
+      <option value="bot" <%= f.traffic==='bot'?'selected':'' %>>Bots</option>
+    </select></label>
+    <label>utm_source<input class="u" name="utm_source" value="<%= f.utm_source %>"></label>
+    <label>utm_medium<input class="u" name="utm_medium" value="<%= f.utm_medium %>"></label>
+    <label>utm_campaign<input class="u" name="utm_campaign" value="<%= f.utm_campaign %>"></label>
+    <% if (f.days !== null && !f.fromText && !f.toText) { %><input type="hidden" name="days" value="<%= f.days %>"><% } %>
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="/admin">Reset</a>
+  </form>
+  <% if (f.error) { %><div class="notice"><b><%= f.error %></b> Showing the last 7 days instead.</div><% } %>
 
   <% if (!ready || !stats) { %>
     <div class="notice">
-      <b>Storage not ready — tracking is disabled.</b><br>
+      <b>Storage not ready, tracking is disabled.</b><br>
       Set <code>DB_PATH</code> to a file on a mounted Railway volume (e.g. <code>/data/analytics.db</code>) and redeploy.
-      The site keeps working normally in the meantime; events simply aren't recorded until storage is available.
+      The service keeps working normally in the meantime; events simply aren't recorded until storage is available.
     </div>
   <% } else {
-      function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-      function num(n){ return Number(n||0).toLocaleString('en-US'); }
-      function bars(list){
-        if(!list || !list.length) return '<div class="empty">No data yet.</div>';
-        var max = Math.max.apply(null, list.map(function(r){return r.n;}).concat([1]));
-        return list.map(function(r){
-          var w = Math.max(2, Math.round(r.n / max * 100));
-          return '<div class="bar-row"><span class="bar-label" title="'+esc(r.label)+'">'+esc(r.label)+'</span>'
-               + '<span class="bar-track"><span class="bar-fill" style="width:'+w+'%"></span></span>'
-               + '<span class="bar-n">'+num(r.n)+'</span></div>';
-        }).join('');
-      }
-      var k = stats.kpis || {};
-      var pv = Number(k.pageviews||0);
-      var ctr = pv > 0 ? (Number(k.tool_clicks||0)/pv*100).toFixed(1)+'%' : '—';
-      var refs = (stats.referrers||[]).filter(function(r){ return r.label !== ownHost; });
-      var maxPv = Math.max.apply(null, (stats.series||[]).map(function(s){return s.pageviews;}).concat([1]));
+      var rows = stats.perSite || [];
+      var tot = rows.reduce(function(a, r){ ['human_pv','bot_pv','visitors','visits','clicks','clickers','signups'].forEach(function(k){ a[k] = (a[k]||0) + Number(r[k]||0); }); return a; }, {});
+      var fn = stats.funnel || {};
+      var maxDay = Math.max.apply(null, (stats.series||[]).map(function(s){ return Number(s.human) + Number(s.bot); }).concat([1]));
   %>
+    <% if (!storage.persistent) { %>
+      <div class="notice"><b>Storage is not on a volume.</b> <code>DB_PATH</code> is not set, so events live in the container and are lost on every deploy. Add a Railway volume and set <code>DB_PATH=/data/analytics.db</code>.</div>
+    <% } %>
+
     <div class="kpis">
-      <div class="kpi"><div class="k-n"><%= num(k.pageviews) %></div><div class="k-l">Pageviews</div></div>
-      <div class="kpi"><div class="k-n"><%= num(k.sessions) %></div><div class="k-l">Unique sessions</div></div>
-      <div class="kpi"><div class="k-n"><%= num(k.new_sessions) %></div><div class="k-l">New visitors</div></div>
-      <div class="kpi"><div class="k-n"><%= num(k.tool_clicks) %></div><div class="k-l">Tool click-throughs</div></div>
-      <div class="kpi"><div class="k-n"><%= ctr %></div><div class="k-l">Click-through rate</div></div>
+      <div class="kpi"><div class="k-n"><%= num(tot.human_pv) %></div><div class="k-l">Human pageviews</div></div>
+      <div class="kpi"><div class="k-n"><%= num(fn.visitors) %></div><div class="k-l">Unique visitors</div></div>
+      <div class="kpi"><div class="k-n"><%= num(tot.bot_pv) %></div><div class="k-l">Bot hits</div></div>
+      <div class="kpi"><div class="k-n"><%= num(tot.clicks) %></div><div class="k-l">Link clicks</div></div>
+      <div class="kpi"><div class="k-n"><%= num(tot.signups) %></div><div class="k-l">Signups</div></div>
+      <div class="kpi"><div class="k-n"><%= pct(tot.signups, fn.visitors) %></div><div class="k-l">Visitor to signup</div></div>
     </div>
 
-    <div class="panel" style="margin-bottom:16px;">
-      <h2>Daily traffic — pageviews</h2>
+    <div class="panel">
+      <h2>Sites side by side</h2>
+      <p class="hint">Human and bot columns ignore the traffic filter. Visits = distinct 30-minute sessions; visitors = distinct visitor ids.</p>
+      <% if (!rows.length) { %><div class="empty">No data yet.</div><% } else { %>
+      <div class="scroll"><table class="recent">
+        <thead><tr><th>Site</th><th class="n">Human views</th><th class="n">Visits</th><th class="n">Visitors</th><th class="n">Bot hits</th><th class="n">Clicks</th><th class="n">Clickers</th><th class="n">Signups</th><th class="n">Visitor to click</th><th class="n">Click to signup</th><th class="n">Visitor to signup</th><th>Last event</th></tr></thead>
+        <tbody>
+          <% rows.forEach(function(r){ %>
+          <tr>
+            <td class="k"><a href="/admin?<%= qs({ site: r.site }) %>"><%= r.site %></a></td>
+            <td class="n"><%= num(r.human_pv) %></td><td class="n"><%= num(r.visits) %></td><td class="n"><%= num(r.visitors) %></td>
+            <td class="n"><%= num(r.bot_pv) %></td><td class="n"><%= num(r.clicks) %></td><td class="n"><%= num(r.clickers) %></td>
+            <td class="n"><%= num(r.signups) %></td>
+            <td class="n"><%= pct(r.clickers, r.visitors) %></td><td class="n"><%= pct(r.signups, r.clickers) %></td><td class="n"><%= pct(r.signups, r.visitors) %></td>
+            <td><%= fmt(r.last_ts) %></td>
+          </tr>
+          <% }); %>
+          <tr class="total"><td>All sites</td><td class="n"><%= num(tot.human_pv) %></td><td class="n"><%= num(tot.visits) %></td><td class="n"><%= num(fn.visitors) %></td><td class="n"><%= num(tot.bot_pv) %></td><td class="n"><%= num(tot.clicks) %></td><td class="n"><%= num(fn.clickers) %></td><td class="n"><%= num(tot.signups) %></td><td class="n"><%= pct(fn.clickers, fn.visitors) %></td><td class="n"><%= pct(tot.signups, fn.clickers) %></td><td class="n"><%= pct(tot.signups, fn.visitors) %></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <h2>Funnel: visit, click, signup</h2>
+      <p class="hint">Across every site, joined on the visitor id the click script carries between domains (humans only).</p>
+      <div class="funnel">
+        <div class="fstep"><div class="k-n"><%= num(fn.visitors) %></div><div class="k-l">Visitors</div></div>
+        <div class="fstep"><div class="k-n"><%= num(fn.clickers) %></div><div class="k-l">Clicked a link</div><div class="pct"><%= pct(fn.clickers, fn.visitors) %> of visitors</div></div>
+        <div class="fstep"><div class="k-n"><%= num(fn.signups) %></div><div class="k-l">Signed up</div><div class="pct"><%= pct(fn.signups, fn.clickers) %> of clickers · <%= pct(fn.signups, fn.visitors) %> of visitors</div></div>
+        <div class="fstep"><div class="k-n"><%= num(fn.signups_tracked) %></div><div class="k-l">Signups matched to a tracked visit</div><div class="pct"><%= pct(fn.signups_tracked, fn.signups) %> of signups</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Daily traffic (IST days)</h2>
       <% if (!stats.series || !stats.series.length) { %>
         <div class="empty">No data yet.</div>
       <% } else { %>
         <div class="chart">
-          <% stats.series.forEach(function(s){ var h = Math.max(2, Math.round(s.pageviews / maxPv * 140)); %>
-            <div class="col">
-              <div class="bar" style="height:<%= h %>px" title="<%= s.day %> — <%= num(s.pageviews) %> pageviews, <%= num(s.sessions) %> sessions"></div>
-              <div class="d"><%= s.day.slice(5) %></div>
+          <% stats.series.forEach(function(s){ var hh = Math.round(Number(s.human) / maxDay * 140); var hb = Math.round(Number(s.bot) / maxDay * 140); %>
+            <div class="col" title="<%= istDayFull(s.day) %>: <%= num(s.human) %> human views, <%= num(s.bot) %> bot hits, <%= num(s.signups) %> signups">
+              <div class="stack"><div class="bar bot" style="height:<%= hb %>px"></div><div class="bar" style="height:<%= Math.max(hh, (hh+hb)===0?2:0) %>px"></div></div>
+              <div class="d"><%= istDay(s.day) %></div>
             </div>
           <% }); %>
         </div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>Human views</span><span><i style="background:color-mix(in srgb, var(--muted) 55%, transparent)"></i>Bot hits</span></div>
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <h2>Exact URLs reached</h2>
+      <p class="hint">Path plus the full query string, as the visitor landed on it (<%= trafficLabel %>).</p>
+      <% if (!stats.urls.length) { %><div class="empty">No data yet.</div><% } else { %>
+      <div class="scroll"><table class="recent">
+        <thead><tr><th>Site</th><th>URL</th><th class="n">Views</th><th class="n">Visitors</th></tr></thead>
+        <tbody><% stats.urls.forEach(function(r){ %><tr><td><%= r.site %></td><td class="w"><%= fullUrl(r.path, r.query) %></td><td class="n"><%= num(r.n) %></td><td class="n"><%= num(r.visitors) %></td></tr><% }); %></tbody>
+      </table></div>
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <h2>Landing pages by UTM</h2>
+      <p class="hint">Every utm_* tag on the pageview; non-standard utm_* keys are listed under Other (<%= trafficLabel %>).</p>
+      <% if (!stats.utmRows.length) { %><div class="empty">No UTM-tagged views in this range.</div><% } else { %>
+      <div class="scroll"><table class="recent">
+        <thead><tr><th>Site</th><th>Page</th><th>Source</th><th>Medium</th><th>Campaign</th><th>Term</th><th>Content</th><th>Other</th><th class="n">Views</th><th class="n">Visitors</th></tr></thead>
+        <tbody><% stats.utmRows.forEach(function(r){ var u = utmCell(r); %><tr><td><%= r.site %></td><td class="w"><%= r.path %></td><td><%- u[0] %></td><td><%- u[1] %></td><td><%- u[2] %></td><td><%- u[3] %></td><td><%- u[4] %></td><td class="w"><%- dash(r.x) %></td><td class="n"><%= num(r.n) %></td><td class="n"><%= num(r.visitors) %></td></tr><% }); %></tbody>
+      </table></div>
       <% } %>
     </div>
 
     <div class="grid2">
-      <div class="panel"><h2>UTM source</h2><%- bars(stats.sources) %></div>
-      <div class="panel"><h2>UTM medium</h2><%- bars(stats.mediums) %></div>
-      <div class="panel"><h2>UTM campaign</h2><%- bars(stats.campaigns) %></div>
-      <div class="panel"><h2>Tool click-throughs</h2><%- bars(stats.toolClicks) %></div>
-      <div class="panel"><h2>Top pages</h2><%- bars(stats.topPages) %></div>
-      <div class="panel"><h2>Referrers (external)</h2><%- bars(refs) %></div>
+      <div class="panel">
+        <h2>Bot traffic by bot</h2>
+        <% if (!stats.bots.length) { %><div class="empty">No bot hits in this range.</div><% } else { %>
+        <div class="scroll"><table class="recent">
+          <thead><tr><th>Bot</th><th class="n">Hits</th><th class="n">Paths</th><th class="n">Sites</th><th>Last seen</th></tr></thead>
+          <tbody><% stats.bots.forEach(function(r){ %><tr><td class="k"><%= r.bot %></td><td class="n"><%= num(r.n) %></td><td class="n"><%= num(r.paths) %></td><td class="n"><%= num(r.sites) %></td><td><%= fmt(r.last_ts) %></td></tr><% }); %></tbody>
+        </table></div>
+        <% } %>
+      </div>
+      <div class="panel">
+        <h2>Bot traffic by path</h2>
+        <% if (!stats.botPaths.length) { %><div class="empty">No bot hits in this range.</div><% } else { %>
+        <div class="scroll"><table class="recent">
+          <thead><tr><th>Bot</th><th>Site</th><th>Path</th><th class="n">Status</th><th class="n">Hits</th><th>Last seen</th></tr></thead>
+          <tbody><% stats.botPaths.forEach(function(r){ %><tr><td><%= r.bot %></td><td><%= r.site %></td><td class="w"><%= r.path %></td><td class="n"><%= r.status || '-' %></td><td class="n"><%= num(r.n) %></td><td><%= fmt(r.last_ts) %></td></tr><% }); %></tbody>
+        </table></div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Clicks per exact link</h2>
+      <p class="hint">The href as written on the page (before the visitor id and UTMs are appended), the link text, and the page it was on.</p>
+      <% if (!stats.clicks.length) { %><div class="empty">No clicks in this range.</div><% } else { %>
+      <div class="scroll"><table class="recent">
+        <thead><tr><th>Site</th><th>On page</th><th>Link</th><th>Text</th><th class="n">Clicks</th><th class="n">Visitors</th></tr></thead>
+        <tbody><% stats.clicks.forEach(function(r){ %><tr><td><%= r.site %></td><td class="w"><%= r.page %></td><td class="w"><%= r.link %></td><td class="w"><%- dash(r.text) %></td><td class="n"><%= num(r.n) %></td><td class="n"><%= num(r.visitors) %></td></tr><% }); %></tbody>
+      </table></div>
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <h2>Signups by site and UTM</h2>
+      <p class="hint">UTMs the app reported with the signup, else the visitor's first touch.</p>
+      <% if (!stats.signupsByUtm.length) { %><div class="empty">No signups in this range.</div><% } else { %>
+      <div class="scroll"><table class="recent">
+        <thead><tr><th>Site</th><th>Source</th><th>Medium</th><th>Campaign</th><th>Term</th><th>Content</th><th class="n">Signups</th></tr></thead>
+        <tbody><% stats.signupsByUtm.forEach(function(r){ var u = utmCell(r); %><tr><td class="k"><%= r.site %></td><td><%- u[0] %></td><td><%- u[1] %></td><td><%- u[2] %></td><td><%- u[3] %></td><td><%- u[4] %></td><td class="n"><%= num(r.n) %></td></tr><% }); %></tbody>
+      </table></div>
+      <% } %>
+    </div>
+
+    <div class="panel">
+      <h2>Recent signups</h2>
+      <% if (!stats.signups.length) { %><div class="empty">No signups in this range.</div><% } else { %>
+      <div class="scroll"><table class="recent">
+        <thead><tr><th>Time (IST)</th><th>Site</th><th>User (hashed)</th><th>Source</th><th>Medium</th><th>Campaign</th><th>Term</th><th>Content</th><th>First seen on</th><th>Landing</th></tr></thead>
+        <tbody><% stats.signups.forEach(function(r){ var u = utmCell(r); %><tr><td><%= fmt(r.ts) %></td><td class="k"><%= r.site %></td><td><%- dash(shortRef(r.user_ref)) %></td><td><%- u[0] %></td><td><%- u[1] %></td><td><%- u[2] %></td><td><%- u[3] %></td><td><%- u[4] %></td><td><%- dash(r.first_site) %></td><td class="w"><%- dash(r.landing) %></td></tr><% }); %></tbody>
+      </table></div>
+      <% } %>
+    </div>
+
+    <div class="grid2">
+      <div class="panel"><h2>Referrers</h2><%- bars(stats.referrers) %></div>
+      <div class="panel"><h2>Countries</h2><%- bars(stats.countries) %></div>
       <div class="panel"><h2>Device</h2><%- bars(stats.devices) %></div>
       <div class="panel"><h2>Browser</h2><%- bars(stats.browsers) %></div>
       <div class="panel"><h2>Operating system</h2><%- bars(stats.os) %></div>
@@ -130,21 +296,23 @@
         <div class="scroll">
           <table class="recent">
             <thead><tr>
-              <th>Time (UTC)</th><th>Event</th><th>Path / Tool</th><th>Source</th><th>Medium</th><th>Campaign</th><th>Device</th><th>Browser</th><th>OS</th><th>Referrer</th>
+              <th>Time (IST)</th><th>Site</th><th>Event</th><th>Who</th><th>URL / link</th><th>Source</th><th>Medium</th><th>Campaign</th><th>Country</th><th>Device</th><th>Referrer</th><th>Via</th>
             </tr></thead>
             <tbody>
-              <% stats.recent.forEach(function(r){ %>
+              <% stats.recent.forEach(function(r){ var isClick = r.kind !== 'pageview' && r.kind !== 'signup'; %>
                 <tr>
-                  <td><%= new Date(Number(r.ts)).toISOString().replace('T',' ').slice(0,16) %></td>
-                  <td class="k"><span class="tag"><%= r.kind %></span></td>
-                  <td><%= r.kind === 'tool_click' ? (r.tool || '—') : (r.path || '/') %></td>
-                  <td><%= r.utm_source || '—' %></td>
-                  <td><%= r.utm_medium || '—' %></td>
-                  <td><%= r.utm_campaign || '—' %></td>
-                  <td><%= r.device || '—' %></td>
-                  <td><%= r.browser || '—' %></td>
-                  <td><%= r.os || '—' %></td>
-                  <td><%= r.referrer_host || '—' %></td>
+                  <td><%= fmt(r.ts) %></td>
+                  <td><%= r.site || '-' %></td>
+                  <td class="k"><span class="tag <%= r.kind === 'signup' ? 'signup' : '' %>"><%= r.kind %></span></td>
+                  <td><% if (r.is_bot) { %><span class="tag bot"><%= r.bot_name || 'bot' %></span><% } else { %>human<% } %></td>
+                  <td class="w"><%= isClick ? (r.link_url || (r.tool ? 'tool: ' + r.tool : '-')) : fullUrl(r.path, r.query) %></td>
+                  <td><%- dash(r.utm_source) %></td>
+                  <td><%- dash(r.utm_medium) %></td>
+                  <td><%- dash(r.utm_campaign) %></td>
+                  <td><%- dash(r.country) %></td>
+                  <td><%- dash(r.device) %></td>
+                  <td><%- dash(r.referrer_host) %></td>
+                  <td class="muted"><%= r.source || '-' %></td>
                 </tr>
               <% }); %>
             </tbody>

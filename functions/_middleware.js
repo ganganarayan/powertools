@@ -1,0 +1,98 @@
+/**
+ * Edge logger for Cloudflare Pages (reusable: copy this file to functions/_middleware.js
+ * of any static Pages site).
+ *
+ * Bots never run JavaScript, so this logs every HTML page request at the edge,
+ * humans and crawlers alike, and sends it to the central collector.
+ *
+ * Pages environment variables (Settings > Variables, per environment):
+ *   ANALYTICS_URL   collector origin, e.g. https://analytics.divineleads.guru
+ *                   (preview builds point at the staging collector)
+ *   ANALYTICS_SITE  the site key from the collector's /admin/sites
+ *   NOINDEX         "1" on preview builds: adds X-Robots-Tag: noindex
+ *
+ * Guarantees
+ *   - only HTML page requests are logged (no file extension, or .html); pair it
+ *     with a _routes.json that excludes assets so they never invoke the Function
+ *     at all (keeps usage far below the free 100k requests/day)
+ *   - the collector call runs in context.waitUntil: the visitor never waits for it
+ *   - any error here returns the original response untouched
+ *   - sets first-party cookies pt_vid (1 year) and pt_sid (30 minutes) so the page's
+ *     click script and later events share the same visitor id
+ */
+
+const ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
+const ASSET_RE = /\.(?!html?$)[a-z0-9]{1,8}$/i;
+
+function readCookie(header, name) {
+  const m = String(header || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
+
+function isPageRequest(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  if (ASSET_RE.test(url.pathname)) return false;
+  if (url.pathname.startsWith('/cdn-cgi/')) return false;
+  return true;
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const response = await context.next();
+
+  try {
+    const url = new URL(request.url);
+    const noindex = env.NOINDEX === '1';
+    if (!isPageRequest(request, url)) return response;
+
+    const type = response.headers.get('content-type') || '';
+    if (type && !/text\/html/i.test(type) && response.status < 300) return response;
+
+    const cookie = request.headers.get('cookie');
+    let vid = readCookie(cookie, 'pt_vid');
+    const fromLink = url.searchParams.get('vid');
+    if (!vid || !ID_RE.test(vid)) vid = fromLink && ID_RE.test(fromLink) ? fromLink : newId();
+    let sid = readCookie(cookie, 'pt_sid');
+    const isNew = !sid || !ID_RE.test(sid);
+    if (isNew) sid = newId();
+
+    if (env.ANALYTICS_URL && env.ANALYTICS_SITE) {
+      const event = {
+        type: 'pageview',
+        source: 'edge',
+        site: env.ANALYTICS_SITE,
+        host: url.hostname,
+        path: url.pathname,
+        query: url.search.replace(/^\?/, ''),
+        ref: request.headers.get('referer') || '',
+        ua: request.headers.get('user-agent') || '',
+        ip: request.headers.get('cf-connecting-ip') || '',
+        country: (request.cf && request.cf.country) || request.headers.get('cf-ipcountry') || '',
+        status: response.status,
+        vid: vid,
+        sid: sid,
+        isNew: isNew ? 1 : 0
+      };
+      context.waitUntil(
+        fetch(String(env.ANALYTICS_URL).replace(/\/+$/, '') + '/api/event', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(event)
+        }).catch(() => {})
+      );
+    }
+
+    const out = new Response(response.body, response);
+    const secure = url.protocol === 'https:' ? '; Secure' : '';
+    out.headers.append('Set-Cookie', 'pt_vid=' + vid + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure);
+    out.headers.append('Set-Cookie', 'pt_sid=' + sid + '; Max-Age=1800; Path=/; SameSite=Lax' + secure);
+    if (noindex) out.headers.set('X-Robots-Tag', 'noindex');
+    return out;
+  } catch (e) {
+    return response;
+  }
+}

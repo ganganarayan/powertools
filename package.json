@@ -2,10 +2,12 @@
   "name": "powertools-for-coaches",
   "version": "1.0.0",
   "private": true,
-  "description": "Power Tools for Coaches — server-rendered landing site (powertools.divineleads.guru)",
+  "description": "Power Tools hub + central analytics collector (powertools.divineleads.guru, analytics.divineleads.guru)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "export": "node scripts/export-static.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=20"

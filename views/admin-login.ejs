@@ -25,10 +25,10 @@
 <body>
   <main class="login-wrap">
     <form class="login-card" method="post" action="/admin/login" autocomplete="on">
-      <div class="login-brand"><span aria-hidden>⚡</span> Power Tools Admin</div>
+      <div class="login-brand"><span aria-hidden>⚡</span> DivineLeads Analytics</div>
       <div>
         <h1>Sign in</h1>
-        <p class="login-sub"><%= site.domain %></p>
+        <p class="login-sub"><%= typeof host !== 'undefined' && host ? host : site.domain %></p>
       </div>
       <% if (error) { %><div class="login-err"><%= error %></div><% } %>
       <label>Username

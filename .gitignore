@@ -20,3 +20,7 @@ yarn-error.log*
 
 # Claude local machine settings (keep out of shared repo)
 .claude/settings.local.json
+
+# Static export output (Cloudflare Pages builds it) and local analytics DB
+dist-static/
+.data/

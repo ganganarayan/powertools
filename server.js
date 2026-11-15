@@ -1,212 +1,69 @@
 'use strict';
 
+/**
+ * Two jobs in one service:
+ *   1. The central analytics collector + dashboard for all of the owner's sites
+ *      (POST /api/event, /a.js, /admin). Meant to live at analytics.divineleads.guru.
+ *   2. The Power Tools hub pages, server-rendered from the same views and data the
+ *      static Cloudflare Pages export uses (lib/seo.js). Kept so the hub can fall
+ *      back to this service, and so staging renders the hub too.
+ */
+
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const { tools, policies, contact, site } = require('./data/site');
 const db = require('./db');
 const util = require('./util');
+const seo = require('./lib/seo');
+const ingest = require('./lib/ingest');
+const date = require('./lib/date');
 
 const app = express();
 
-// Behind Railway's proxy — needed for a correct client IP.
+// Behind Railway's proxy (and Cloudflare): needed for a correct client IP and req.secure.
 app.set('trust proxy', true);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Small JSON body for the tracking beacon.
-app.use(express.json({ limit: '32kb' }));
-// Form body for the admin login POST.
+// JSON body for events; text/plain too, because browsers send beacons as text/plain
+// to stay a CORS simple request.
+const jsonSmall = express.json({ limit: '32kb' });
+app.use((req, res, next) => (req.path === '/admin/import' ? next() : jsonSmall(req, res, next)));
+app.use('/api/event', express.text({ type: 'text/plain', limit: '32kb' }));
+// Form body for the admin forms.
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 
-// Static assets (styles.css, images, etc.)
+// Static assets (styles.css, a.js, images, etc.)
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
 // Shared locals available to every view. metaPixelId is the SAME Meta pixel used by
-// the Assess360 SaaS funnel — set META_PIXEL_ID on this service to fire PageView here.
-const base = { tools, policies, contact, site, metaPixelId: process.env.META_PIXEL_ID || null, canonical: null, jsonLd: null };
-
-// --- Crawlers: robots.txt, sitemap.xml, llms.txt, structured data ----------
-// Production allows every crawler, AI crawlers included, on purpose (AI SEO).
-// Any other host (the Railway staging URL) is a duplicate, so it is kept out.
-const ORIGIN = 'https://' + site.domain;
-const isProdHost = (req) => req.hostname === site.domain;
-
-const AI_BOTS = [
-  'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot',
-  'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot',
-  'Applebot-Extended', 'Bingbot', 'Amazonbot', 'meta-externalagent', 'CCBot', 'cohere-ai',
-  'MistralAI-User', 'DuckAssistBot', 'YouBot'
-];
-
-app.get('/robots.txt', (req, res) => {
-  res.type('text/plain');
-  if (!isProdHost(req)) return res.send('User-agent: *\nDisallow: /\n');
-  const lines = ['# Every crawler is welcome, AI crawlers included.', 'User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', ''];
-  AI_BOTS.forEach((b) => lines.push('User-agent: ' + b, 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', ''));
-  lines.push('Sitemap: ' + ORIGIN + '/sitemap.xml', '');
-  res.send(lines.join('\n'));
-});
-
-app.get('/sitemap.xml', (req, res) => {
-  const paths = ['/'].concat(tools.map((t) => '/' + t.slug), policies.map((p) => '/' + p.slug));
-  const urls = paths.map((p) => '  <url><loc>' + ORIGIN + p + '</loc><priority>' +
-    (p === '/' ? '1.0' : (tools.some((t) => '/' + t.slug === p) ? '0.8' : '0.3')) + '</priority></url>');
-  res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n');
-});
-
-const stripTags = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-
-app.get('/llms.txt', (req, res) => {
-  const out = ['# ' + site.name, '', '> ' + site.name + ' is a suite of six web tools by DivineLeads, built for growing businesses. Each tool does one job the popular apps do not.', '', '## Tools', ''];
-  tools.forEach((t) => {
-    out.push('- [' + t.name + '](' + ORIGIN + '/' + t.slug + '): ' + t.kicker + '. ' + stripTags(t.metaDesc) + ' App: ' + t.appUrl);
-  });
-  out.push('', '## Contact', '', '- Email: ' + contact.email, '- WhatsApp: +91 ' + contact.wa, '', '## Policies', '');
-  policies.forEach((p) => out.push('- [' + p.title + '](' + ORIGIN + '/' + p.slug + ')'));
-  res.type('text/plain').send(out.join('\n') + '\n');
-});
-
-const ORG = {
-  '@type': 'Organization',
-  '@id': ORIGIN + '/#org',
-  name: 'DivineLeads',
-  url: ORIGIN + '/',
-  email: contact.email,
-  contactPoint: { '@type': 'ContactPoint', telephone: '+91-' + contact.wa, email: contact.email, contactType: 'customer support', availableLanguage: ['en', 'hi'] }
+// the Assess360 SaaS funnel; set META_PIXEL_ID on this service to fire PageView here.
+// Pages served here log their pageview on the server (bots included), so the
+// browser script only records clicks.
+const base = {
+  tools, policies, contact, site,
+  metaPixelId: process.env.META_PIXEL_ID || null,
+  canonical: null,
+  jsonLd: null,
+  analytics: { site: 'powertools', endpoint: '', pageviews: false }
 };
 
-function toolSchema(t) {
-  const sw = {
-    '@type': 'SoftwareApplication',
-    '@id': ORIGIN + '/' + t.slug + '#app',
-    name: t.name,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    url: t.appUrl,
-    description: stripTags(t.metaDesc),
-    publisher: { '@id': ORIGIN + '/#org' }
-  };
-  if (t.alternateName) sw.alternateName = t.alternateName;
-  return sw;
-}
+const isProdHost = (req) => req.hostname === site.domain;
+const isAnalyticsHost = (req) => /^analytics\./i.test(req.hostname || '');
 
-// Home
-app.get('/', (req, res) => {
-  res.render('index', Object.assign({}, base, {
-    page: 'home',
-    title: 'Power Tools for Business: 6 tools for growing businesses',
-    description: 'Assess360, AVideoRouter, VidaPulse, Revenue OS, Cloudz Copy and Content Engine, a suite of power tools built for growing businesses. Free to start.',
-    canonical: ORIGIN + '/',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        ORG,
-        { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: site.name, url: ORIGIN + '/', publisher: { '@id': ORIGIN + '/#org' } },
-        {
-          '@type': 'ItemList',
-          name: site.name,
-          numberOfItems: tools.length,
-          itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + '/' + t.slug, item: toolSchema(t) }))
-        },
-        {
-          '@type': 'FAQPage',
-          mainEntity: tools.filter((t) => t.faq).map((t) => ({ '@type': 'Question', name: t.faq.q, acceptedAnswer: { '@type': 'Answer', text: t.faq.a } }))
-        }
-      ]
-    }
-  }));
+// --- Version (deploy verification) -------------------------------------------
+app.get('/api/version', (req, res) => {
+  res.json({ sha: process.env.RAILWAY_GIT_COMMIT_SHA || null, branch: process.env.RAILWAY_GIT_BRANCH || null });
 });
 
-// One route per tool -> shared tool template
-tools.forEach((tool) => {
-  app.get('/' + tool.slug, (req, res) => {
-    res.render('tool', Object.assign({}, base, {
-      page: 'tool',
-      tool,
-      title: tool.metaTitle,
-      description: tool.metaDesc,
-      canonical: ORIGIN + '/' + tool.slug,
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@graph': [
-          ORG,
-          toolSchema(tool),
-          { '@type': 'BreadcrumbList', itemListElement: [
-            { '@type': 'ListItem', position: 1, name: site.name, item: ORIGIN + '/' },
-            { '@type': 'ListItem', position: 2, name: tool.name, item: ORIGIN + '/' + tool.slug }
-          ] }
-        ]
-      }
-    }));
-  });
-});
+// --- Crawlers -----------------------------------------------------------------
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(seo.robotsTxt(isProdHost(req))));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(seo.sitemapXml()));
+app.get('/llms.txt', (req, res) => res.type('text/plain').send(seo.llmsTxt()));
 
-// One route per policy -> its own view under views/policies
-policies.forEach((p) => {
-  app.get('/' + p.slug, (req, res) => {
-    res.render('policies/' + p.slug, Object.assign({}, base, {
-      page: 'policy',
-      pageTitle: p.title,
-      title: p.metaTitle,
-      description: p.metaDesc
-    }));
-  });
-});
-
-// --- Analytics ingest (first-party beacon) ---------------------------------
-const TRACK_KINDS = new Set(['pageview', 'tool_click', 'cta_click', 'contact_click']);
-
-app.post('/api/track', (req, res) => {
-  try {
-    const b = req.body || {};
-    if (!TRACK_KINDS.has(b.kind)) return res.status(204).end();
-    const ua = req.headers['user-agent'] || '';
-    const p = util.parseUa(ua);
-    const utm = b.utm || {};
-    db.record({
-      ts: Date.now(),
-      session_id: util.truncate(b.sid, 64),
-      kind: b.kind,
-      path: util.truncate(b.path, 300) || '/',
-      tool: util.truncate(b.tool, 64) || null,
-      referrer: util.truncate(b.ref, 400) || null,
-      referrer_host: util.hostOf(b.ref),
-      utm_source: util.truncate(utm.source, 120) || null,
-      utm_medium: util.truncate(utm.medium, 120) || null,
-      utm_campaign: util.truncate(utm.campaign, 160) || null,
-      utm_term: util.truncate(utm.term, 160) || null,
-      utm_content: util.truncate(utm.content, 160) || null,
-      device: p.device,
-      browser: p.browser,
-      os: p.os,
-      ua: util.truncate(ua, 400),
-      ip_hash: util.hashIp(req.ip, process.env.ANALYTICS_SALT),
-      is_new_session: b.isNew ? 1 : 0
-    });
-  } catch (e) { /* never fail the beacon */ }
-  res.status(204).end();
-});
-
-// --- Admin dashboard (HTTP Basic auth via ADMIN_PASSWORD) -------------------
-function safeEqual(a, b) {
-  const ab = Buffer.from(String(a));
-  const bb = Buffer.from(String(b));
-  if (ab.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ab, bb);
-}
-
-// Cookie-based admin session (a normal login form, not the browser's Basic-auth
-// popup). The cookie holds an HMAC of a fixed marker keyed by the admin secret, so
-// it can't be forged without the secret and needs no server-side store.
-const ADMIN_COOKIE = 'pt_admin';
-const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
-
-function adminToken() {
-  return crypto.createHmac('sha256', SESSION_SECRET).update('pt-admin-v1').digest('hex');
-}
-
+// --- Cookies + server-side pageview logging for pages rendered here ---------
 function parseCookies(req) {
   const out = {};
   const raw = req.headers.cookie;
@@ -214,9 +71,127 @@ function parseCookies(req) {
   for (const part of raw.split(';')) {
     const i = part.indexOf('=');
     if (i < 0) continue;
-    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    try { out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim()); } catch (e) { /* skip bad cookie */ }
   }
   return out;
+}
+
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+function clientIp(req) {
+  return req.headers['cf-connecting-ip'] || req.ip;
+}
+
+/** Same thing the Pages edge logger does, for the hub pages this service renders. */
+function logPageview(req, res, status) {
+  try {
+    const hub = db.getSite('powertools');
+    if (!hub || !ingest.hostMatches(req.hostname, hub.hostList)) return;
+    const c = parseCookies(req);
+    let vid = c.pt_vid;
+    if (!vid || !ingest.ID_RE.test(vid)) {
+      const v = req.query && req.query.vid;
+      vid = typeof v === 'string' && ingest.ID_RE.test(v) ? v : newId();
+    }
+    let sid = c.pt_sid;
+    const isNew = !sid || !ingest.ID_RE.test(sid);
+    if (isNew) sid = newId();
+    const opts = { maxAge: 1800 * 1000, sameSite: 'lax', secure: req.secure, path: '/' };
+    res.cookie('pt_vid', vid, Object.assign({}, opts, { maxAge: 31536000 * 1000 }));
+    res.cookie('pt_sid', sid, opts);
+    const qi = req.originalUrl.indexOf('?');
+    ingest.ingest({
+      type: 'pageview', site: 'powertools', host: req.hostname, path: req.path,
+      query: qi >= 0 ? req.originalUrl.slice(qi + 1) : '',
+      ref: req.headers.referer || '', ua: req.headers['user-agent'] || '', ip: clientIp(req),
+      country: req.headers['cf-ipcountry'] || '', status: status, vid: vid, sid: sid, isNew: isNew ? 1 : 0
+    }, { trusted: true, ip: clientIp(req), ua: req.headers['user-agent'] || '' });
+  } catch (e) { /* logging never breaks a page */ }
+}
+
+// On the analytics host the root is the dashboard.
+app.get('/', (req, res, next) => (isAnalyticsHost(req) ? res.redirect('/admin') : next()));
+
+// Hub pages: one route per page from the shared page list.
+seo.pages().forEach((p) => {
+  app.get(p.path, (req, res) => {
+    logPageview(req, res, 200);
+    res.render(p.view, Object.assign({}, base, p.locals));
+  });
+});
+
+// --- Analytics ingest ----------------------------------------------------------
+function cors(req, res) {
+  const origin = req.headers.origin;
+  if (origin && ingest.originAllowed(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, X-Site-Secret');
+    res.set('Access-Control-Max-Age', '86400');
+    return true;
+  }
+  return false;
+}
+
+app.options('/api/event', (req, res) => {
+  cors(req, res);
+  res.status(204).end();
+});
+
+app.post('/api/event', (req, res) => {
+  const allowedOrigin = cors(req, res);
+  if (req.headers.origin && !allowedOrigin) return res.status(403).json({ ok: false, error: 'origin not allowed' });
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (e) { return res.status(400).json({ ok: false, error: 'bad json' }); }
+  }
+  let r;
+  try {
+    r = ingest.ingest(body, {
+      ip: clientIp(req),
+      ua: req.headers['user-agent'] || '',
+      origin: req.headers.origin || null,
+      country: req.headers['cf-ipcountry'] || '',
+      secret: req.headers['x-site-secret'] || null
+    });
+  } catch (e) {
+    console.error('[analytics] ingest error:', e.message);
+    return res.status(500).json({ ok: false });
+  }
+  if (!r.ok) return res.status(r.status).json({ ok: false, error: r.error });
+  res.status(202).json({ ok: true });
+});
+
+// Legacy beacon from the old track.js (pages cached before the collector). Pageviews
+// are now logged on the server, so only its click events are kept.
+app.post('/api/track', (req, res) => {
+  try {
+    const b = req.body || {};
+    if (b.kind && b.kind !== 'pageview') {
+      ingest.ingest({
+        type: 'click', site: 'powertools', host: req.hostname, sid: b.sid, vid: b.sid,
+        path: b.path, ref: b.ref, utm: b.utm, tool: b.tool, name: b.kind
+      }, { trusted: true, ip: clientIp(req), ua: req.headers['user-agent'] || '' });
+    }
+  } catch (e) { /* never fail the beacon */ }
+  res.status(204).end();
+});
+
+// --- Admin (cookie login via ADMIN_PASSWORD) ------------------------------------
+function safeEqual(a, b) {
+  const ab = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}
+
+// The cookie holds an HMAC of a fixed marker keyed by the admin secret, so it
+// can't be forged without the secret and needs no server-side store.
+const ADMIN_COOKIE = 'pt_admin';
+const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+
+function adminToken() {
+  return crypto.createHmac('sha256', SESSION_SECRET).update('pt-admin-v1').digest('hex');
 }
 
 function isAdmin(req) {
@@ -225,15 +200,19 @@ function isAdmin(req) {
   return !!tok && safeEqual(tok, adminToken());
 }
 
-// Login form (normal HTML page).
+function isAdminBearer(req) {
+  const pass = process.env.ADMIN_PASSWORD;
+  const h = String(req.headers.authorization || '');
+  return !!pass && h.startsWith('Bearer ') && safeEqual(h.slice(7), pass);
+}
+
+const adminBase = Object.assign({}, base, { page: 'admin', analytics: null });
+
 app.get('/admin/login', (req, res) => {
   if (isAdmin(req)) return res.redirect('/admin');
-  res.render('admin-login', Object.assign({}, base, {
-    page: 'admin',
-    title: 'Sign in | Power Tools Admin',
-    description: 'Admin sign in',
-    error: null,
-    configured: !!process.env.ADMIN_PASSWORD
+  res.render('admin-login', Object.assign({}, adminBase, {
+    title: 'Sign in | Analytics', description: 'Admin sign in', error: null,
+    configured: !!process.env.ADMIN_PASSWORD, host: req.hostname
   }));
 });
 
@@ -242,18 +221,12 @@ app.post('/admin/login', (req, res) => {
   const user = process.env.ADMIN_USER || 'admin';
   const u = (req.body && req.body.username) || '';
   const p = (req.body && req.body.password) || '';
-  const render = (error) => res.status(401).render('admin-login', Object.assign({}, base, {
-    page: 'admin', title: 'Sign in | Power Tools Admin', description: 'Admin sign in',
-    error, configured: !!pass
+  const render = (error) => res.status(401).render('admin-login', Object.assign({}, adminBase, {
+    title: 'Sign in | Analytics', description: 'Admin sign in', error, configured: !!pass, host: req.hostname
   }));
   if (!pass) return render('Admin is not configured yet. Set the ADMIN_PASSWORD environment variable.');
   if (u === user && safeEqual(p, pass)) {
-    res.cookie(ADMIN_COOKIE, adminToken(), {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 30 * 86400000
-    });
+    res.cookie(ADMIN_COOKIE, adminToken(), { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 30 * 86400000 });
     return res.redirect('/admin');
   }
   return render('Incorrect username or password.');
@@ -264,21 +237,88 @@ app.post('/admin/logout', (req, res) => {
   res.redirect('/admin/login');
 });
 
+const RANGES = { '1': 1, '7': 7, '30': 30, '90': 90, '0': 0 };
+const FILTER_TEXT = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+
+/** Read dashboard filters from the query string. Dates are DD-MM-YYYY in IST. */
+function readFilters(q) {
+  const now = Date.now();
+  const f = {
+    fromText: FILTER_TEXT(q.from, 10),
+    toText: FILTER_TEXT(q.to, 10),
+    site: FILTER_TEXT(q.site, 40),
+    traffic: ['human', 'bot', 'all'].includes(q.traffic) ? q.traffic : 'all',
+    utm_source: FILTER_TEXT(q.utm_source, 200),
+    utm_medium: FILTER_TEXT(q.utm_medium, 200),
+    utm_campaign: FILTER_TEXT(q.utm_campaign, 200),
+    days: null,
+    error: null
+  };
+  const from = f.fromText ? date.parseISTDate(f.fromText) : null;
+  const to = f.toText ? date.parseISTDate(f.toText) : null;
+  if ((f.fromText && from === null) || (f.toText && to === null)) f.error = 'Dates must be DD-MM-YYYY.';
+  if (from !== null || to !== null) {
+    f.from = from !== null ? from : 0;
+    f.to = to !== null ? to + 86400000 : now + 60000;
+  } else {
+    const key = Object.prototype.hasOwnProperty.call(RANGES, String(q.days)) ? String(q.days) : '7';
+    f.days = RANGES[key];
+    f.from = f.days > 0 ? now - f.days * 86400000 : 0;
+    f.to = now + 60000;
+  }
+  return f;
+}
+
 app.get('/admin', (req, res) => {
   if (!isAdmin(req)) return res.redirect('/admin/login');
-  const allowed = { '1': 1, '7': 7, '30': 30, '0': 0 };
-  const key = Object.prototype.hasOwnProperty.call(allowed, String(req.query.days)) ? String(req.query.days) : '7';
-  const days = allowed[key];
-  const since = days > 0 ? Date.now() - days * 86400000 : 0;
-  res.render('admin', Object.assign({}, base, {
-    page: 'admin',
-    title: 'Analytics | Power Tools for Business',
+  const f = readFilters(req.query || {});
+  const siteKeys = Array.from(new Set(db.listSites().map((s) => s.key).concat(db.siteKeysSeen()))).sort();
+  res.render('admin', Object.assign({}, adminBase, {
+    title: 'Analytics | DivineLeads',
     description: 'Admin analytics',
-    stats: db.getStats(since),
+    stats: db.getDashboard(f),
+    storage: db.storageInfo(),
     ready: db.isReady(),
-    days: days,
-    ownHost: site.domain
+    f: f,
+    siteKeys: siteKeys,
+    sites: db.listSites(),
+    fmt: date.formatIST,
+    fmtDate: date.formatISTDate,
+    nowText: date.formatIST(Date.now())
   }));
+});
+
+app.get('/admin/sites', (req, res) => {
+  if (!isAdmin(req)) return res.redirect('/admin/login');
+  res.render('admin-sites', Object.assign({}, adminBase, {
+    title: 'Sites | Analytics', description: 'Sites', sites: db.listSites(), ready: db.isReady(),
+    fmt: date.formatIST, collector: req.protocol + '://' + req.get('host'), msg: FILTER_TEXT(req.query.msg, 120)
+  }));
+});
+
+const SITE_KEY_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
+app.post('/admin/sites', (req, res) => {
+  if (!isAdmin(req)) return res.redirect('/admin/login');
+  const b = req.body || {};
+  const key = FILTER_TEXT(b.key, 40).toLowerCase();
+  const name = FILTER_TEXT(b.name, 80) || key;
+  const hosts = FILTER_TEXT(b.hosts, 1000).toLowerCase().split(/[\s,]+/).filter((h) => /^(\*\.)?[a-z0-9.-]+$/.test(h)).join(', ');
+  if (!SITE_KEY_RE.test(key)) return res.redirect('/admin/sites?msg=' + encodeURIComponent('Site key: lowercase letters, digits, dashes.'));
+  db.upsertSite(key, name, hosts);
+  res.redirect('/admin/sites?msg=' + encodeURIComponent('Saved ' + key + '.'));
+});
+
+app.post('/admin/sites/:key/rotate', (req, res) => {
+  if (!isAdmin(req)) return res.redirect('/admin/login');
+  const ok = db.rotateSecret(String(req.params.key));
+  res.redirect('/admin/sites?msg=' + encodeURIComponent(ok ? 'New secret for ' + req.params.key + '. Update the app that uses it.' : 'Unknown site.'));
+});
+
+// One-time import of the hub's pre-collector history (see docs/analytics-integration.md).
+app.post('/admin/import', express.json({ limit: '20mb' }), (req, res) => {
+  if (!isAdmin(req) && !isAdminBearer(req)) return res.status(401).json({ ok: false });
+  const rows = Array.isArray(req.body) ? req.body : (req.body && req.body.events);
+  res.json(Object.assign({ ok: true }, db.importLegacy(rows)));
 });
 
 // Simple health check for the platform
@@ -286,17 +326,15 @@ app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 
 // 404
 app.use((req, res) => {
-  res.status(404).render('404', Object.assign({}, base, {
-    page: 'policy',
-    pageTitle: 'Page not found',
-    title: 'Page not found | Power Tools for Business',
-    description: 'The page you were looking for does not exist.'
-  }));
+  if (req.method === 'GET' && !req.path.startsWith('/api/') && !req.path.startsWith('/admin')) logPageview(req, res, 404);
+  res.status(404).render(seo.notFoundPage.view, Object.assign({}, base, seo.notFoundPage.locals));
 });
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log('Power Tools for Business running on port ' + port);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log('Power Tools collector + hub running on port ' + port);
+  });
+}
 
 module.exports = app;
