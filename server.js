@@ -25,14 +25,93 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
 // Shared locals available to every view. metaPixelId is the SAME Meta pixel used by
 // the Assess360 SaaS funnel — set META_PIXEL_ID on this service to fire PageView here.
-const base = { tools, policies, contact, site, metaPixelId: process.env.META_PIXEL_ID || null };
+const base = { tools, policies, contact, site, metaPixelId: process.env.META_PIXEL_ID || null, canonical: null, jsonLd: null };
+
+// --- Crawlers: robots.txt, sitemap.xml, llms.txt, structured data ----------
+// Production allows every crawler, AI crawlers included, on purpose (AI SEO).
+// Any other host (the Railway staging URL) is a duplicate, so it is kept out.
+const ORIGIN = 'https://' + site.domain;
+const isProdHost = (req) => req.hostname === site.domain;
+
+const AI_BOTS = [
+  'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot',
+  'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot',
+  'Applebot-Extended', 'Bingbot', 'Amazonbot', 'meta-externalagent', 'CCBot', 'cohere-ai',
+  'MistralAI-User', 'DuckAssistBot', 'YouBot'
+];
+
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  if (!isProdHost(req)) return res.send('User-agent: *\nDisallow: /\n');
+  const lines = ['# Every crawler is welcome, AI crawlers included.', 'User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', ''];
+  AI_BOTS.forEach((b) => lines.push('User-agent: ' + b, 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', ''));
+  lines.push('Sitemap: ' + ORIGIN + '/sitemap.xml', '');
+  res.send(lines.join('\n'));
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const paths = ['/'].concat(tools.map((t) => '/' + t.slug), policies.map((p) => '/' + p.slug));
+  const urls = paths.map((p) => '  <url><loc>' + ORIGIN + p + '</loc><priority>' +
+    (p === '/' ? '1.0' : (tools.some((t) => '/' + t.slug === p) ? '0.8' : '0.3')) + '</priority></url>');
+  res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n');
+});
+
+const stripTags = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+
+app.get('/llms.txt', (req, res) => {
+  const out = ['# ' + site.name, '', '> ' + site.name + ' is a suite of six web tools by DivineLeads, built for growing businesses. Each tool does one job the popular apps do not.', '', '## Tools', ''];
+  tools.forEach((t) => {
+    out.push('- [' + t.name + '](' + ORIGIN + '/' + t.slug + '): ' + t.kicker + '. ' + stripTags(t.metaDesc) + ' App: ' + t.appUrl);
+  });
+  out.push('', '## Contact', '', '- Email: ' + contact.email, '- WhatsApp: +91 ' + contact.wa, '', '## Policies', '');
+  policies.forEach((p) => out.push('- [' + p.title + '](' + ORIGIN + '/' + p.slug + ')'));
+  res.type('text/plain').send(out.join('\n') + '\n');
+});
+
+const ORG = {
+  '@type': 'Organization',
+  '@id': ORIGIN + '/#org',
+  name: 'DivineLeads',
+  url: ORIGIN + '/',
+  email: contact.email,
+  contactPoint: { '@type': 'ContactPoint', telephone: '+91-' + contact.wa, email: contact.email, contactType: 'customer support', availableLanguage: ['en', 'hi'] }
+};
+
+function toolSchema(t) {
+  const sw = {
+    '@type': 'SoftwareApplication',
+    '@id': ORIGIN + '/' + t.slug + '#app',
+    name: t.name,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    url: t.appUrl,
+    description: stripTags(t.metaDesc),
+    publisher: { '@id': ORIGIN + '/#org' }
+  };
+  if (t.alternateName) sw.alternateName = t.alternateName;
+  return sw;
+}
 
 // Home
 app.get('/', (req, res) => {
   res.render('index', Object.assign({}, base, {
     page: 'home',
-    title: "Power Tools for Business — 6 tools that do what the popular apps can't",
-    description: 'Assess360, A Video Router, VidaPulse, Revenue OS, Cloudz Copy and Content Engine, a suite of power tools built for growing businesses. Free to start.'
+    title: "Power Tools for Business: 6 tools that do what popular apps can't",
+    description: 'Assess360, A Video Router, VidaPulse, Revenue OS, Cloudz Copy and Content Engine, a suite of power tools built for growing businesses. Free to start.',
+    canonical: ORIGIN + '/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        ORG,
+        { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: site.name, url: ORIGIN + '/', publisher: { '@id': ORIGIN + '/#org' } },
+        {
+          '@type': 'ItemList',
+          name: site.name,
+          numberOfItems: tools.length,
+          itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + '/' + t.slug, item: toolSchema(t) }))
+        }
+      ]
+    }
   }));
 });
 
@@ -43,7 +122,19 @@ tools.forEach((tool) => {
       page: 'tool',
       tool,
       title: tool.metaTitle,
-      description: tool.metaDesc
+      description: tool.metaDesc,
+      canonical: ORIGIN + '/' + tool.slug,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          ORG,
+          toolSchema(tool),
+          { '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: site.name, item: ORIGIN + '/' },
+            { '@type': 'ListItem', position: 2, name: tool.name, item: ORIGIN + '/' + tool.slug }
+          ] }
+        ]
+      }
     }));
   });
 });
@@ -135,7 +226,7 @@ app.get('/admin/login', (req, res) => {
   if (isAdmin(req)) return res.redirect('/admin');
   res.render('admin-login', Object.assign({}, base, {
     page: 'admin',
-    title: 'Sign in — Power Tools Admin',
+    title: 'Sign in | Power Tools Admin',
     description: 'Admin sign in',
     error: null,
     configured: !!process.env.ADMIN_PASSWORD
@@ -148,7 +239,7 @@ app.post('/admin/login', (req, res) => {
   const u = (req.body && req.body.username) || '';
   const p = (req.body && req.body.password) || '';
   const render = (error) => res.status(401).render('admin-login', Object.assign({}, base, {
-    page: 'admin', title: 'Sign in — Power Tools Admin', description: 'Admin sign in',
+    page: 'admin', title: 'Sign in | Power Tools Admin', description: 'Admin sign in',
     error, configured: !!pass
   }));
   if (!pass) return render('Admin is not configured yet. Set the ADMIN_PASSWORD environment variable.');
@@ -177,7 +268,7 @@ app.get('/admin', (req, res) => {
   const since = days > 0 ? Date.now() - days * 86400000 : 0;
   res.render('admin', Object.assign({}, base, {
     page: 'admin',
-    title: 'Analytics — Power Tools for Business',
+    title: 'Analytics | Power Tools for Business',
     description: 'Admin analytics',
     stats: db.getStats(since),
     ready: db.isReady(),
@@ -194,7 +285,7 @@ app.use((req, res) => {
   res.status(404).render('404', Object.assign({}, base, {
     page: 'policy',
     pageTitle: 'Page not found',
-    title: 'Page not found — Power Tools for Business',
+    title: 'Page not found | Power Tools for Business',
     description: 'The page you were looking for does not exist.'
   }));
 });
