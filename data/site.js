@@ -259,7 +259,7 @@ const tools = [
     cure: 'Makes the post, you press <b>Approve</b>, it goes out <b>everywhere</b>.',
     tileLines: [
       'Turns your videos, <b>or nothing at all</b>, into finished posts: copy, thumbnails, voice and music.',
-      'You approve once, it publishes to <b>10 channels</b> every day: Instagram, YouTube, LinkedIn, X and more.',
+      'You approve once, it publishes to <b>8 channels</b> every day: Instagram, Facebook, YouTube, TikTok, LinkedIn, Threads, X and Pinterest.',
       'Every keyword comment gets a <b>DM with a personal link</b>, so comments turn into leads.'
     ],
     lede: 'Set it up once a month. Content Engine makes a finished post every day from your own videos, or from nothing at all, with copy, thumbnails in every size, voice and music. You press <b>Approve</b>. It publishes to every channel, reports what went live and turns comments into leads.',
