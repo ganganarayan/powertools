@@ -6,7 +6,7 @@
   <div class="wrap">
     <span class="eyebrow">For businesses · 6 tools · free to start</span>
     <h1>Six leaks. Six tools. <span class="grad">Fix the one that's costing your business.</span></h1>
-    <p class="lede">You already own the popular apps — Typeform, Wistia, a CRM, n8n. Each one still leaves a gap. These six close the gaps those apps can't.</p>
+    <p class="lede"><b>Power Tools for Business is a suite of six web tools for growing businesses.</b> You already own the popular apps: Typeform, Wistia, a CRM, n8n. Each one still leaves a gap. These six close the gaps those apps can't.</p>
     <div class="hero-cta">
       <a class="btn btn-primary btn-lg" href="#tools">See which one you need ↓</a>
       <a class="btn btn-ghost btn-lg" href="#contact">Talk to us</a>
@@ -50,6 +50,20 @@
 </section>
 
 <!-- CONTACT -->
+<section class="section faq" id="faq" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head"><h2>Questions, one per tool</h2></div>
+    <div class="faq-list">
+      <% tools.filter(function (t) { return t.faq; }).forEach(function (t) { %>
+      <div class="faq-item">
+        <h3><%= t.faq.q %></h3>
+        <p><%= t.faq.a %> <a href="/<%= t.slug %>">More about <%= t.name %></a></p>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="contact" style="padding-top:0;">
   <div class="wrap">
     <div class="section-head">

@@ -16,7 +16,7 @@ const site = {
   name: 'Power Tools for Business',
   domain: 'powertools.divineleads.guru',
   brandline: "Six tools that do what the popular apps can't — built for growing businesses by DivineLeads.",
-  assetVersion: '6'
+  assetVersion: '7'
 };
 
 const tools = [
@@ -29,8 +29,9 @@ const tools = [
     subtitle: 'Lead qualification software',
     subject: 'Assess360%20-%20question',
     appUrl: 'https://assess360.divineleads.guru',
-    metaTitle: 'Assess360: lead qualification software that scores & segments leads',
-    metaDesc: 'Assess360 builds scored, multi-section 360° assessments that segment leads and deliver instant personalised reports — beyond Google Forms, JotForm, Typeform, AppSheet and ScoreApp.',
+    metaTitle: 'Assess360: lead qualification software that scores leads',
+    metaDesc: 'Assess360 is lead qualification software: scored assessments segment every lead and send an instant personalised report, beyond Typeform and ScoreApp.',
+    faq: { q: 'What is Assess360?', a: 'Assess360 is lead qualification software for businesses that sell through calls. It scores every lead with a multi-section assessment, segments them automatically and sends each one a personalised report the moment they finish.' },
     symptom: 'Half your calls were dead before they booked — and you found out too late.',
     cure: 'Scores and segments leads <b>before</b> they ever reach your calendar.',
     tileLines: [
@@ -66,15 +67,16 @@ const tools = [
 
   {
     slug: 'a-video-router',
-    name: 'A Video Router',
-    alternateName: ['AVideoRouter', 'AVR'],
+    name: 'AVideoRouter',
+    alternateName: ['A Video Router', 'AVR'],
     icon: '🔀',
     kicker: 'Intelligent Video Routing',
     eyebrow: '🔀 Intelligent Video Routing',
     subject: 'A%20Video%20Router%20-%20question',
     appUrl: 'https://avr.divineleads.guru',
-    metaTitle: 'A Video Router: route any video from source to destination, automatically',
-    metaDesc: 'A Video Router pulls a recording from Zoom, Fathom, local disk or any source, publishes it to YouTube, your LMS or cloud, sets the YouTube title and description, and deletes the Zoom copy — all from one place.',
+    metaTitle: 'AVideoRouter: Zoom and Fathom recordings to YouTube and LMS',
+    metaDesc: 'AVideoRouter sends Zoom and Fathom recordings to YouTube, your LMS or cloud in one move, sets the title and description, and deletes the Zoom copy.',
+    faq: { q: 'What does AVideoRouter do?', a: 'AVideoRouter moves recordings from Zoom, Fathom or local disk to YouTube, your LMS or cloud storage in one step. It sets the YouTube title and description and can delete the Zoom copy, large files included.' },
     symptom: 'Your best recording failed at 92% — and sessions rot in a folder.',
     cure: 'One-move route Zoom / Fathom / disk → YouTube / LMS / cloud, <b>big files included</b>.',
     tileLines: [
@@ -82,7 +84,7 @@ const tools = [
       '<b>Set the YouTube title &amp; description</b> and <b>delete the Zoom copy</b> — without opening either.',
       'No heavy locked-in subscription, no big files dropping midway, no juggling five steps.'
     ],
-    lede: 'A big recording, and then the grind: a pricey locked-in tool, uploads that <b>drop midway</b> on large files, and five manual steps across Zoom, YouTube and your LMS. A Video Router does the whole hop in one move — <b>pull the video, publish it, set the YouTube title &amp; description, and delete the Zoom copy</b> — without you ever opening Zoom or YouTube.',
+    lede: 'A big recording, and then the grind: a pricey locked-in tool, uploads that <b>drop midway</b> on large files, and five manual steps across Zoom, YouTube and your LMS. AVideoRouter does the whole hop in one move: <b>pull the video, publish it, set the YouTube title &amp; description, and delete the Zoom copy</b>, without you ever opening Zoom or YouTube.',
     heroNote: 'Free to start · No credit card',
     whatTitle: 'What it does',
     whatItDoes: [
@@ -101,7 +103,7 @@ const tools = [
         "They can't <b>set or edit the YouTube title &amp; description</b> without you opening YouTube.",
         "Big files drop midway, and you're left juggling Zoom, YouTube and your LMS across tabs."
       ],
-      punch: 'A Video Router owns the whole hop end to end — one move, no tab-juggling.'
+      punch: 'AVideoRouter owns the whole hop end to end: one move, no tab-juggling.'
     },
     ctaTitle: 'One move: recorded → published → cleaned up.',
     ctaText: 'Route a Zoom recording to YouTube and your LMS, set its title, and clear the Zoom copy — automatically. Free to start.'
@@ -116,7 +118,8 @@ const tools = [
     subject: 'VidaPulse%20-%20question',
     appUrl: 'https://vidapulse.io',
     metaTitle: 'VidaPulse: VSL analytics that show where the sale is lost',
-    metaDesc: 'VidaPulse maps second-by-second VSL drop-off to your pitch and CTA so you know exactly where your video sales letter loses the sale — the conversion layer missing from Wistia and Vidyard.',
+    metaDesc: 'VidaPulse maps second-by-second VSL drop-off to your pitch and CTA, so you see exactly where your sales video loses the buyer.',
+    faq: { q: 'What is VidaPulse for?', a: 'VidaPulse is VSL analytics for teams that sell with a video. It maps second-by-second drop-off to your pitch and call to action, and exports a CSV so you can see exactly where the sale slips.' },
     symptom: 'Your VSL loses them at the same second — and you\'ve never seen which one.',
     cure: 'Second-by-second drop-off, <b>mapped to your pitch</b>.',
     tileLines: [
@@ -159,8 +162,9 @@ const tools = [
     eyebrow: '💰 Revenue Operating System',
     subject: 'Revenue%20OS%20-%20question',
     appUrl: 'https://revenueos.divineleads.guru',
-    metaTitle: 'Revenue OS: the revenue operating system for growing businesses',
-    metaDesc: 'Revenue OS runs your whole business revenue on one system — lead generation, nurture, calendar booking, payment with 0 transaction fee, order bumps, upsells and LMS delivery — in one AI-driven revenue operating system. The most-demanded tool by growing businesses.',
+    metaTitle: 'Revenue OS: the revenue operating system for businesses',
+    metaDesc: 'Revenue OS runs lead capture, nurture, booking, payments with 0 transaction fee, upsells and LMS delivery in one revenue operating system.',
+    faq: { q: 'Is Revenue OS a CRM?', a: 'Revenue OS is a revenue operating system: lead capture, nurture, calendar booking, payments with 0 transaction fee, order bumps, upsells and LMS delivery run as one flow.' },
     symptom: 'Your revenue lives in six disconnected apps — and nobody owns the number.',
     cure: 'One system: capture → nurture → calendar → payment → LMS, <b>0 transaction fee</b>.',
     tileLines: [
@@ -204,6 +208,7 @@ const tools = [
     appUrl: 'https://cloudzcopy.divineleads.guru',
     metaTitle: 'Cloudz Copy: move data between any two clouds, seamlessly',
     metaDesc: 'Cloudz Copy transfers and syncs data directly between any two clouds — Google Drive, Dropbox, OneDrive, S3 and more — with no downloading or re-uploading.',
+    faq: { q: 'How does Cloudz Copy move files?', a: 'Cloudz Copy transfers and syncs data directly between two clouds such as Google Drive, Dropbox, OneDrive and S3, so nothing is downloaded to or re-uploaded from your computer.' },
     symptom: 'Your whole library is stuck in the wrong cloud — and moving it feels like surgery.',
     cure: 'Direct cloud-to-cloud, <b>no download / re-upload</b>.',
     tileLines: [
@@ -247,8 +252,9 @@ const tools = [
     subject: 'Content%20Engine%20-%20question',
     appUrl: 'https://content360.divineleads.guru',
     email: 'content360@divineleads.guru',
-    metaTitle: 'Content Engine: a post every day on every channel, made and published for you',
-    metaDesc: 'Content Engine turns your videos, or nothing at all, into finished posts with copy, thumbnails, voice and music. You approve, it publishes to up to 10 channels every day and turns comments into leads.',
+    metaTitle: 'Content Engine: a post every day on every channel',
+    metaDesc: 'Content Engine makes a post every day from your videos or from nothing, publishes it to every channel after you approve, and turns comments into leads.',
+    faq: { q: 'What does Content Engine do?', a: 'Content Engine is a social media engine for brands and agencies. It makes a finished post every day from your videos or from nothing, publishes it after you approve, and turns keyword comments into leads.' },
     symptom: 'You know you should post every day, but it is 11 PM and there is still no post.',
     cure: 'Makes the post, you press <b>Approve</b>, it goes out <b>everywhere</b>.',
     tileLines: [

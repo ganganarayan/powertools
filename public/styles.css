@@ -249,3 +249,11 @@ a:hover { text-decoration: underline; }
 /* lead-qual subtitle under tool name */
 .tile-sub { margin: -4px 0 14px; color: var(--muted); font-weight: 600; font-size: .98rem; }
 .tool-sub { margin: -6px 0 18px; color: var(--muted); font-weight: 600; font-size: 1.1rem; }
+
+/* FAQ, one question per tool */
+.faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.faq-item { background: #fff; border: 1px solid rgba(20, 20, 60, .08); border-radius: 14px; padding: 18px 20px; }
+.faq-item h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.faq-item p { margin: 0; color: #4a4f63; line-height: 1.55; }
+.faq-item a { font-weight: 600; white-space: nowrap; }
+@media (max-width: 720px) { .faq-list { grid-template-columns: 1fr; } }

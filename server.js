@@ -96,8 +96,8 @@ function toolSchema(t) {
 app.get('/', (req, res) => {
   res.render('index', Object.assign({}, base, {
     page: 'home',
-    title: "Power Tools for Business: 6 tools that do what popular apps can't",
-    description: 'Assess360, A Video Router, VidaPulse, Revenue OS, Cloudz Copy and Content Engine, a suite of power tools built for growing businesses. Free to start.',
+    title: 'Power Tools for Business: 6 tools for growing businesses',
+    description: 'Assess360, AVideoRouter, VidaPulse, Revenue OS, Cloudz Copy and Content Engine, a suite of power tools built for growing businesses. Free to start.',
     canonical: ORIGIN + '/',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -109,6 +109,10 @@ app.get('/', (req, res) => {
           name: site.name,
           numberOfItems: tools.length,
           itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + '/' + t.slug, item: toolSchema(t) }))
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: tools.filter((t) => t.faq).map((t) => ({ '@type': 'Question', name: t.faq.q, acceptedAnswer: { '@type': 'Answer', text: t.faq.a } }))
         }
       ]
     }
