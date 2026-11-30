@@ -9,7 +9,7 @@
 const contact = {
   wa: '9356819176',
   waLink: 'https://wa.me/919356819176',
-  email: 'connect@divineleads.guru'
+  email: 'support@divineleads.io'
 };
 
 const site = {
