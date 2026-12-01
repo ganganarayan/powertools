@@ -2,7 +2,7 @@
   "name": "powertools-for-coaches",
   "version": "1.0.0",
   "private": true,
-  "description": "Power Tools hub + central analytics collector (powertools.divineleads.guru, analytics.divineleads.guru)",
+  "description": "Power Tools hub + central analytics collector (powertools.divineleads.io, analytics.divineleads.io)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

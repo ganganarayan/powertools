@@ -55,13 +55,13 @@ const EVENT_COLUMNS = {
 // Sites seeded on first boot. Hosts accept a leading "*." wildcard. The owner
 // edits or adds sites in /admin/sites; seeding never overwrites an edited row.
 const SEED_SITES = [
-  { key: 'powertools', name: 'Power Tools hub', hosts: 'powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, orbitq-powertools-staging.up.railway.app' },
-  { key: 'assess360', name: 'Assess360', hosts: 'assess360.divineleads.guru, assess.divineleads.guru' },
-  { key: 'avr', name: 'AVideoRouter', hosts: 'avr.divineleads.guru' },
+  { key: 'powertools', name: 'Power Tools hub', hosts: 'powertools.divineleads.io, powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, orbitq-powertools-staging.up.railway.app' },
+  { key: 'assess360', name: 'Assess360', hosts: 'assess360.divineleads.io, assess360.divineleads.guru, assess.divineleads.guru' },
+  { key: 'avr', name: 'AVideoRouter', hosts: 'avr.divineleads.io, avr.divineleads.guru' },
   { key: 'vidapulse', name: 'VidaPulse', hosts: 'vidapulse.io, www.vidapulse.io, vidapulse-site.pages.dev, *.vidapulse-site.pages.dev' },
-  { key: 'revenueos', name: 'Revenue OS', hosts: 'revenueos.divineleads.guru, divineleads.guru, www.divineleads.guru' },
+  { key: 'revenueos', name: 'Revenue OS', hosts: 'revenueos.divineleads.io, revenueos.divineleads.guru, divineleads.guru, www.divineleads.guru' },
   { key: 'cloudzcopy', name: 'Cloudz Copy', hosts: 'cloudzcopy.divineleads.guru' },
-  { key: 'content360', name: 'Content Engine', hosts: 'content360.divineleads.guru, app.content360.divineleads.guru' }
+  { key: 'content360', name: 'Content Engine', hosts: 'content360.divineleads.io, app.content360.divineleads.io, content360.divineleads.guru, app.content360.divineleads.guru' }
 ];
 
 function newSecret() {

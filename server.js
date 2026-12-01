@@ -3,7 +3,7 @@
 /**
  * Two jobs in one service:
  *   1. The central analytics collector + dashboard for all of the owner's sites
- *      (POST /api/event, /a.js, /admin). Meant to live at analytics.divineleads.guru.
+ *      (POST /api/event, /a.js, /admin). Meant to live at analytics.divineleads.io.
  *   2. The Power Tools hub pages, server-rendered from the same views and data the
  *      static Cloudflare Pages export uses (lib/seo.js). Kept so the hub can fall
  *      back to this service, and so staging renders the hub too.

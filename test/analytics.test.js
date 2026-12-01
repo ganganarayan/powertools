@@ -46,7 +46,7 @@ test('robots allows AI crawlers in production only', () => {
   const prod = seo.robotsTxt(true);
   assert.match(prod, /User-agent: GPTBot\nAllow: \//);
   assert.match(prod, /User-agent: ClaudeBot\nAllow: \//);
-  assert.match(prod, /Sitemap: https:\/\/powertools\.divineleads\.guru\/sitemap\.xml/);
+  assert.match(prod, /Sitemap: https:\/\/powertools\.divineleads\.io\/sitemap\.xml/);
   assert.strictEqual(seo.robotsTxt(false), 'User-agent: *\nDisallow: /\n');
   assert.ok(seo.pages().length >= 13);
 });
@@ -58,7 +58,7 @@ test('ingest rules', () => {
 
   // Edge pageview with UTMs, human.
   let r = ingest.ingest({
-    type: 'pageview', source: 'edge', site: 'powertools', host: 'powertools.divineleads.guru', path: '/assess360',
+    type: 'pageview', source: 'edge', site: 'powertools', host: 'powertools.divineleads.io', path: '/assess360',
     query: 'utm_source=facebook&utm_medium=paid&utm_campaign=nov&utm_id=123&vid=testvid0001', vid: 'testvid0001', sid: 'testsid0001',
     ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36', ip: '203.0.113.9', country: 'in', status: 200
   }, { ip: '10.0.0.1', ua: 'cloudflare-worker' });
@@ -73,8 +73,8 @@ test('ingest rules', () => {
   assert.strictEqual(r.status, 403);
 
   // Browser click: Origin must be one of the site's hosts.
-  r = ingest.ingest({ type: 'click', site: 'powertools', path: '/', href: 'https://assess360.divineleads.guru/', text: 'Explore Assess360', vid: 'testvid0001', utm: { source: 'facebook' } },
-    { ip: '203.0.113.9', ua: 'Mozilla/5.0 Chrome/130', origin: 'https://powertools.divineleads.guru' });
+  r = ingest.ingest({ type: 'click', site: 'powertools', path: '/', href: 'https://assess360.divineleads.io/', text: 'Explore Assess360', vid: 'testvid0001', utm: { source: 'facebook' } },
+    { ip: '203.0.113.9', ua: 'Mozilla/5.0 Chrome/130', origin: 'https://powertools.divineleads.io' });
   assert.ok(r.ok);
   r = ingest.ingest({ type: 'click', site: 'powertools', path: '/' }, { ip: '203.0.113.9', origin: 'https://other.example.com' });
   assert.strictEqual(r.status, 403);
@@ -93,7 +93,7 @@ test('ingest rules', () => {
   r = ingest.ingest({ type: 'pageview', site: 'nope' }, {});
   assert.strictEqual(r.status, 400);
 
-  assert.ok(ingest.originAllowed('https://assess360.divineleads.guru'));
+  assert.ok(ingest.originAllowed('https://assess360.divineleads.io'));
   assert.ok(ingest.originAllowed('https://abc123.powertools-c0f.pages.dev'));
   assert.ok(!ingest.originAllowed('https://evil.example.com'));
 });
@@ -119,7 +119,7 @@ test('dashboard queries and templates', async () => {
   assert.strictEqual(s.perSite.find((x) => x.site === 'assess360').signups, 1);
   assert.ok(s.bots.some((b) => b.bot === 'GPTBot'));
   assert.ok(s.utmRows.some((u) => u.s === 'facebook' && u.c === 'nov' && /utm_id/.test(u.x)));
-  assert.ok(s.clicks.some((c) => c.link === 'https://assess360.divineleads.guru/'));
+  assert.ok(s.clicks.some((c) => c.link === 'https://assess360.divineleads.io/'));
   assert.strictEqual(s.signups[0].first_site, 'powertools');
   assert.strictEqual(s.funnel.signups_tracked, 1);
 

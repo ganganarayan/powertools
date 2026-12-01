@@ -4,7 +4,7 @@ One collector records every site's traffic, and one dashboard shows all of it
 side by side. Nobody has to switch screens or log in to each app.
 
 - Collector + dashboard: this repo's Express service (Railway).
-  - Production: https://analytics.divineleads.guru (after cutover)
+  - Production: https://analytics.divineleads.io (after cutover)
   - Staging: https://orbitq-powertools-staging.up.railway.app
 - Dashboard: /admin (the same login as before: ADMIN_USER / ADMIN_PASSWORD)
 - Site list, hosts and per-site secrets: /admin/sites
@@ -33,11 +33,11 @@ that looks automated (bot, crawl, spider, HTTP libraries, empty UA) is "Other bo
 - Cookie **pt_vid** (1 year) is the visitor id; **pt_sid** (30 minutes, sliding) is
   the session. Both are first-party, set by the edge logger or by a.js.
 - a.js keeps the first-touch UTMs in localStorage (pt_ft).
-- On every link to the owner's other domains (divineleads.guru, vidapulse.io),
+- On every link to the owner's other domains (divineleads.io, vidapulse.io),
   a.js appends `vid=<visitor id>` and the UTMs, unless the link already has them.
   Example: a visitor lands on the hub from `?utm_source=facebook&utm_campaign=nov`
   and clicks Assess360; the link becomes
-  `https://assess360.divineleads.guru/?vid=abc123&utm_source=facebook&utm_campaign=nov`.
+  `https://assess360.divineleads.io/?vid=abc123&utm_source=facebook&utm_campaign=nov`.
 - The app keeps `vid` and the utm_* values from its landing URL (most apps already
   store UTMs on signup) and sends them with the signup event. The dashboard then
   joins visit, click and signup on the same visitor id.
@@ -45,7 +45,7 @@ that looks automated (bot, crawl, spider, HTTP libraries, empty UA) is "Other bo
 ## 1. Any page: the click script
 
 ```html
-<script src="https://analytics.divineleads.guru/a.js" data-site="SITE_KEY" defer></script>
+<script src="https://analytics.divineleads.io/a.js" data-site="SITE_KEY" defer></script>
 ```
 
 Options on the tag:
@@ -56,7 +56,7 @@ Options on the tag:
   pageviews miss most bots.
 - `data-endpoint`: a different collector origin (default: where a.js was loaded from)
 - `data-domains`: comma list of domains whose links get vid + UTMs
-  (default `divineleads.guru,vidapulse.io`)
+  (default `divineleads.io,vidapulse.io`)
 
 Custom events: `window.ptAnalytics.track('demo_booked', { text: 'Book a call' })`.
 
@@ -89,7 +89,7 @@ function reportSignup({ email, userId, landing = {}, req }) {
     ua: req && req.headers['user-agent'], // optional
     ip: req && (req.headers['cf-connecting-ip'] || req.ip) // optional, hashed by the collector
   };
-  fetch('https://analytics.divineleads.guru/api/event', {
+  fetch('https://analytics.divineleads.io/api/event', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Site-Secret': process.env.ANALYTICS_SITE_SECRET_FROM_SETTINGS },
     body: JSON.stringify(body)
@@ -103,7 +103,7 @@ placeholder.)
 curl, for a quick test:
 
 ```sh
-curl -X POST https://analytics.divineleads.guru/api/event \
+curl -X POST https://analytics.divineleads.io/api/event \
   -H "Content-Type: application/json" -H "X-Site-Secret: SITE_SECRET" \
   -d '{"type":"signup","site":"SITE_KEY","email_hash":"<sha256>","vid":"<vid>","utm_source":"facebook","utm_campaign":"nov"}'
 ```
@@ -124,7 +124,7 @@ too (bots included), with the same secret:
 // Express: log HTML page views, fire-and-forget.
 app.use((req, res, next) => {
   if (req.method === 'GET' && !/\.[a-z0-9]{1,8}$/i.test(req.path) && !req.path.startsWith('/api/')) {
-    fetch('https://analytics.divineleads.guru/api/event', {
+    fetch('https://analytics.divineleads.io/api/event', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Site-Secret': SITE_SECRET },
       body: JSON.stringify({
@@ -155,14 +155,14 @@ Bots never run JavaScript, so static sites log at the edge.
    The middleware also skips any path with a file extension, so a missed asset is
    never logged, it only costs an invocation.
 3. Pages project, Settings, Variables (set for Production and for Preview):
-   - `ANALYTICS_URL`: `https://analytics.divineleads.guru` (Preview:
+   - `ANALYTICS_URL`: `https://analytics.divineleads.io` (Preview:
      `https://orbitq-powertools-staging.up.railway.app`)
    - `ANALYTICS_SITE`: the site key
    - `NOINDEX`: `1` on Preview only (adds X-Robots-Tag: noindex)
 4. Add the site's hosts (custom domain, `<project>.pages.dev`,
    `*.<project>.pages.dev`) in /admin/sites.
 5. Add the click script with the pageviews option off:
-   `<script src="https://analytics.divineleads.guru/a.js" data-site="SITE_KEY" defer></script>`
+   `<script src="https://analytics.divineleads.io/a.js" data-site="SITE_KEY" defer></script>`
 
 The middleware sends the event with `context.waitUntil`, so the visitor never
 waits, and any error returns the original response untouched.
@@ -189,7 +189,7 @@ into the new volume-backed collector:
 railway ssh -p <project> -e production -s powertools -- node -e "const D=require('better-sqlite3');const d=new D('/app/.data/analytics.db',{readonly:true});process.stdout.write(JSON.stringify(d.prepare('SELECT * FROM events').all()))" > legacy-events.json
 
 # 2. after the collector is deployed on a volume, import (duplicates are skipped)
-curl -X POST https://analytics.divineleads.guru/admin/import \
+curl -X POST https://analytics.divineleads.io/admin/import \
   -H "Authorization: Bearer <ADMIN_PASSWORD>" -H "Content-Type: application/json" \
   --data-binary @legacy-events.json
 ```

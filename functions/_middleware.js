@@ -6,7 +6,7 @@
  * humans and crawlers alike, and sends it to the central collector.
  *
  * Pages environment variables (Settings > Variables, per environment):
- *   ANALYTICS_URL   collector origin, e.g. https://analytics.divineleads.guru
+ *   ANALYTICS_URL   collector origin, e.g. https://analytics.divineleads.io
  *                   (preview builds point at the staging collector)
  *   ANALYTICS_SITE  the site key from the collector's /admin/sites
  *   NOINDEX         "1" on preview builds: adds X-Robots-Tag: noindex

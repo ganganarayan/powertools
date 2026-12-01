@@ -1,6 +1,6 @@
 /* DivineLeads analytics: click + attribution script (first-party, no third parties).
 
-   <script src="https://analytics.divineleads.guru/a.js" data-site="SITE_KEY" defer></script>
+   <script src="https://analytics.divineleads.io/a.js" data-site="SITE_KEY" defer></script>
 
    Options (attributes on the script tag):
      data-site       required, the site key from /admin/sites
@@ -9,7 +9,7 @@
                      sites that run the edge logger (it already records every view,
                      bots included).
      data-domains    comma list of the owner's domains whose links get the visitor
-                     id + first-touch UTMs appended (default: divineleads.guru,vidapulse.io)
+                     id + first-touch UTMs appended (default: divineleads.io,vidapulse.io)
 
    What it does
      - keeps a visitor id (cookie pt_vid + localStorage) and a 30-minute session id
@@ -30,7 +30,7 @@
     var endpoint = script.getAttribute('data-endpoint');
     if (!endpoint) { try { endpoint = new URL(script.src, location.href).origin; } catch (e) { endpoint = ''; } }
     var URL_EVENT = String(endpoint || '').replace(/\/+$/, '') + '/api/event';
-    var DOMAINS = (script.getAttribute('data-domains') || 'divineleads.guru,vidapulse.io')
+    var DOMAINS = (script.getAttribute('data-domains') || 'divineleads.io,vidapulse.io')
       .split(',').map(function (d) { return d.trim().toLowerCase(); }).filter(Boolean);
     var PAGEVIEWS = script.getAttribute('data-pageviews') === 'on';
     var ID_RE = /^[A-Za-z0-9_-]{6,64}$/;

@@ -14,7 +14,7 @@ const contact = {
 
 const site = {
   name: 'Power Tools for Business',
-  domain: 'powertools.divineleads.guru',
+  domain: 'powertools.divineleads.io',
   brandline: "Six tools that do what the popular apps can't — built for growing businesses by DivineLeads.",
   assetVersion: '7'
 };
@@ -28,7 +28,7 @@ const tools = [
     eyebrow: '🎯 Lead Qualification Engine',
     subtitle: 'Lead qualification software',
     subject: 'Assess360%20-%20question',
-    appUrl: 'https://assess360.divineleads.guru',
+    appUrl: 'https://assess360.divineleads.io',
     metaTitle: 'Assess360: lead qualification software that scores leads',
     metaDesc: 'Assess360 is lead qualification software: scored assessments segment every lead and send an instant personalised report, beyond Typeform and ScoreApp.',
     faq: { q: 'What is Assess360?', a: 'Assess360 is lead qualification software for businesses that sell through calls. It scores every lead with a multi-section assessment, segments them automatically and sends each one a personalised report the moment they finish.' },
@@ -73,7 +73,7 @@ const tools = [
     kicker: 'Intelligent Video Routing',
     eyebrow: '🔀 Intelligent Video Routing',
     subject: 'A%20Video%20Router%20-%20question',
-    appUrl: 'https://avr.divineleads.guru',
+    appUrl: 'https://avr.divineleads.io',
     metaTitle: 'AVideoRouter: Zoom and Fathom recordings to YouTube and LMS',
     metaDesc: 'AVideoRouter sends Zoom and Fathom recordings to YouTube, your LMS or cloud in one move, sets the title and description, and deletes the Zoom copy.',
     faq: { q: 'What does AVideoRouter do?', a: 'AVideoRouter moves recordings from Zoom, Fathom or local disk to YouTube, your LMS or cloud storage in one step. It sets the YouTube title and description and can delete the Zoom copy, large files included.' },
@@ -161,7 +161,7 @@ const tools = [
     kicker: 'Revenue Operating System',
     eyebrow: '💰 Revenue Operating System',
     subject: 'Revenue%20OS%20-%20question',
-    appUrl: 'https://revenueos.divineleads.guru',
+    appUrl: 'https://revenueos.divineleads.io',
     metaTitle: 'Revenue OS: the revenue operating system for businesses',
     metaDesc: 'Revenue OS runs lead capture, nurture, booking, payments with 0 transaction fee, upsells and LMS delivery in one revenue operating system.',
     faq: { q: 'Is Revenue OS a CRM?', a: 'Revenue OS is a revenue operating system: lead capture, nurture, calendar booking, payments with 0 transaction fee, order bumps, upsells and LMS delivery run as one flow.' },
@@ -250,8 +250,8 @@ const tools = [
     eyebrow: '📣 Always-On Social Media Engine',
     subtitle: 'A post every day on every channel, made and published for you',
     subject: 'Content%20Engine%20-%20question',
-    appUrl: 'https://content360.divineleads.guru',
-    email: 'content360@divineleads.guru',
+    appUrl: 'https://content360.divineleads.io',
+    email: 'support@divineleads.io',
     metaTitle: 'Content Engine: a post every day on every channel',
     metaDesc: 'Content Engine makes a post every day from your videos or from nothing, publishes it to every channel after you approve, and turns comments into leads.',
     faq: { q: 'What does Content Engine do?', a: 'Content Engine is a social media engine for brands and agencies. It makes a finished post every day from your videos or from nothing, publishes it after you approve, and turns keyword comments into leads.' },

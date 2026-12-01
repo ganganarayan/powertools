@@ -30,7 +30,7 @@ const PUBLIC = path.join(ROOT, 'public');
 
 const isProd = process.env.CF_PAGES_BRANCH === 'main';
 const analyticsUrl = (process.env.ANALYTICS_URL ||
-  (isProd ? 'https://analytics.divineleads.guru' : 'https://orbitq-powertools-staging.up.railway.app')).replace(/\/+$/, '');
+  (isProd ? 'https://analytics.divineleads.io' : 'https://orbitq-powertools-staging.up.railway.app')).replace(/\/+$/, '');
 
 const base = {
   tools, policies, contact, site,

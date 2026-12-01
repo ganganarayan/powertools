@@ -1,4 +1,4 @@
-/* First-party analytics beacon for powertools.divineleads.guru.
+/* First-party analytics beacon for powertools.divineleads.io.
    Records a pageview + UTM/referrer on load, and tool click-throughs via
    [data-track] elements. Session id lives in localStorage (first-party only,
    no cookies). Fails silently and never blocks the page. */
