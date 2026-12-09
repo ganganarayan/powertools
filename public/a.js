@@ -178,6 +178,8 @@
 
     window.ptAnalytics = {
       vid: vid,
+      // For single-page apps: call on each client-side route change.
+      pageview: function () { send('pageview'); },
       track: function (name, props) { var p = props || {}; p.name = String(name || 'event').slice(0, 40); send('event', p); }
     };
   } catch (e) { /* never break the page */ }
