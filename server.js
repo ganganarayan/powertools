@@ -335,6 +335,7 @@ function storeTokens() {
 }
 const NS_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const DOC_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+const BUCKET_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/;
 function storeAuth(req, res) {
   const ns = String(req.params.ns || '');
   const tok = storeTokens()[ns];
@@ -372,7 +373,7 @@ app.post('/api/store/:ns/counters', jsonStore, (req, res) => {
   const bucket = FILTER_TEXT(b.bucket, 40);
   const key = FILTER_TEXT(b.key, 300);
   const by = Number.isInteger(b.by) && b.by > 0 && b.by <= 100000 ? b.by : 1;
-  if (!DOC_RE.test(bucket) || !key) return res.status(400).json({ ok: false });
+  if (!BUCKET_RE.test(bucket) || !key) return res.status(400).json({ ok: false });
   db.bumpCounter(ns, bucket, key, by);
   res.json({ ok: true });
 });
