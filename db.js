@@ -54,13 +54,18 @@ const EVENT_COLUMNS = {
 };
 
 // Sites seeded on first boot. Hosts accept a leading "*." wildcard. The owner
-// edits or adds sites in /admin/sites; seeding never overwrites an edited row.
+// edits or adds sites in /admin/sites; seeding never overwrites an edited row,
+// so a host added here does NOT reach an existing database: add it in
+// /admin/sites too (prod was updated by hand on 09-12-2026).
 const SEED_SITES = [
   { key: 'powertools', name: 'Power Tools hub', hosts: 'powertools.divineleads.io, powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, orbitq-powertools-staging.up.railway.app' },
   { key: 'assess360', name: 'Assess360', hosts: 'assess360.divineleads.io, assess360.divineleads.guru, assess.divineleads.guru' },
   { key: 'avr', name: 'AVideoRouter', hosts: 'avr.divineleads.io, avr.divineleads.guru' },
   { key: 'vidapulse', name: 'VidaPulse', hosts: 'vidapulse.io, www.vidapulse.io, vidapulse-site.pages.dev, *.vidapulse-site.pages.dev' },
-  { key: 'revenueos', name: 'Revenue OS', hosts: 'revenueos.divineleads.io, revenueos.divineleads.guru, divineleads.guru, www.divineleads.guru' },
+  { key: 'revenueos', name: 'Revenue OS', hosts: 'revenueos.divineleads.io, revenueos-site.ganganarayan-rns.workers.dev, revenueos.divineleads.guru, divineleads.guru, www.divineleads.guru' },
+  { key: 'applygitawisdom', name: 'Apply Gita Wisdom', hosts: 'applygitawisdom.com, www.applygitawisdom.com, applygitawisdom-site.ganganarayan-rns.workers.dev' },
+  { key: 'ganganarayandas', name: 'Ganga Narayan Das', hosts: 'ganganarayandas.com, www.ganganarayandas.com, ganganarayandas-site.ganganarayan-rns.workers.dev' },
+  { key: 'neural-acoustics', name: 'Neural Acoustics', hosts: 'neural-acoustics.com, www.neural-acoustics.com, neural-acoustics-site.ganganarayan-rns.workers.dev' },
   { key: 'cloudzcopy', name: 'Cloudz Copy', hosts: 'cloudzcopy.divineleads.guru' },
   { key: 'cosmetics', name: 'Cosmetic Divine Leads', hosts: 'cosmetic.divineleads.io, cosmetics.ganganarayan-rns.workers.dev, cosmetics-staging.ganganarayan-rns.workers.dev' },
   { key: 'content360', name: 'Content Engine', hosts: 'content360.divineleads.io, app.content360.divineleads.io, content360.divineleads.guru, app.content360.divineleads.guru' }
