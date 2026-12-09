@@ -78,21 +78,48 @@
     }
     var attrUtm = hasUtm ? utm : (ft || {});
 
+    // Events that could not be delivered wait in localStorage (pt_q) and are sent
+    // again on the next page view. Each carries its own id (eid), so the collector
+    // stores a retried event once.
+    var QKEY = 'pt_q';
+    var QMAX = 50;
+    function qRead() { try { var q = JSON.parse(lsGet(QKEY) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+    function qWrite(q) { lsSet(QKEY, JSON.stringify(q.slice(-QMAX))); }
+    function qAdd(json) { var q = qRead(); q.push(json); qWrite(q); }
+
+    function post(json, onFail) {
+      try {
+        if (typeof fetch !== 'function') {
+          if (navigator.sendBeacon) navigator.sendBeacon(URL_EVENT, new Blob([json], { type: 'text/plain' }));
+          return;
+        }
+        // text/plain keeps this a CORS "simple" request: no preflight. keepalive lets it
+        // finish after the visitor has left the page (a link click).
+        fetch(URL_EVENT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: json, keepalive: true, credentials: 'omit' })
+          .then(function (r) { if (r.status >= 500 || r.status === 429) onFail(); })
+          .catch(onFail);
+      } catch (e) { onFail(); }
+    }
+
     function send(type, extra) {
       try {
         var body = {
-          type: type, site: SITE, vid: vid, sid: sid, isNew: isNew,
+          type: type, site: SITE, vid: vid, sid: sid, isNew: isNew, eid: newId(),
           host: location.hostname, path: location.pathname, query: location.search.replace(/^\?/, ''),
           ref: document.referrer || '', utm: attrUtm, ft: ft || {}
         };
         if (extra) { for (var k in extra) body[k] = extra[k]; }
         isNew = 0;
         var json = JSON.stringify(body);
-        // text/plain keeps this a CORS "simple" request: no preflight, works with sendBeacon.
-        if (navigator.sendBeacon && navigator.sendBeacon(URL_EVENT, new Blob([json], { type: 'text/plain' }))) return;
-        fetch(URL_EVENT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: json, keepalive: true, credentials: 'omit' })
-          .catch(function () {});
+        post(json, function () { qAdd(json); });
       } catch (e) {}
+    }
+
+    function flushQueue() {
+      var q = qRead();
+      if (!q.length) return;
+      qWrite([]);
+      q.forEach(function (json) { post(json, function () { qAdd(json); }); });
     }
 
     function ownerHost(h) {
@@ -147,6 +174,7 @@
     else decorateAll();
 
     if (PAGEVIEWS) send('pageview');
+    flushQueue();
 
     window.ptAnalytics = {
       vid: vid,

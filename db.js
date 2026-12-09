@@ -49,7 +49,8 @@ const EVENT_COLUMNS = {
   bot_name: 'TEXT',
   visitor_id: 'TEXT',
   user_ref: 'TEXT',
-  status: 'INTEGER'
+  status: 'INTEGER',
+  event_id: 'TEXT'
 };
 
 // Sites seeded on first boot. Hosts accept a leading "*." wildcard. The owner
@@ -61,6 +62,7 @@ const SEED_SITES = [
   { key: 'vidapulse', name: 'VidaPulse', hosts: 'vidapulse.io, www.vidapulse.io, vidapulse-site.pages.dev, *.vidapulse-site.pages.dev' },
   { key: 'revenueos', name: 'Revenue OS', hosts: 'revenueos.divineleads.io, revenueos.divineleads.guru, divineleads.guru, www.divineleads.guru' },
   { key: 'cloudzcopy', name: 'Cloudz Copy', hosts: 'cloudzcopy.divineleads.guru' },
+  { key: 'cosmetics', name: 'Cosmetic Divine Leads', hosts: 'cosmetic.divineleads.io, cosmetics.ganganarayan-rns.workers.dev, cosmetics-staging.ganganarayan-rns.workers.dev' },
   { key: 'content360', name: 'Content Engine', hosts: 'content360.divineleads.io, app.content360.divineleads.io, content360.divineleads.guru, app.content360.divineleads.guru' }
 ];
 
@@ -103,6 +105,21 @@ function migrate() {
       ft_term       TEXT,
       ft_content    TEXT
     );
+    CREATE TABLE IF NOT EXISTS store_docs (
+      ns         TEXT NOT NULL,
+      name       TEXT NOT NULL,
+      body       TEXT NOT NULL,
+      updated_ts INTEGER NOT NULL,
+      PRIMARY KEY (ns, name)
+    );
+    CREATE TABLE IF NOT EXISTS store_counters (
+      ns         TEXT NOT NULL,
+      bucket     TEXT NOT NULL,
+      key        TEXT NOT NULL,
+      n          INTEGER NOT NULL DEFAULT 0,
+      updated_ts INTEGER NOT NULL,
+      PRIMARY KEY (ns, bucket, key)
+    );
     CREATE TABLE IF NOT EXISTS sites (
       key        TEXT PRIMARY KEY,
       name       TEXT NOT NULL,
@@ -128,6 +145,7 @@ function migrate() {
     CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id);
     CREATE INDEX IF NOT EXISTS idx_events_site_ts ON events(site, ts);
     CREATE INDEX IF NOT EXISTS idx_events_vid     ON events(visitor_id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_events_eid ON events(event_id) WHERE event_id IS NOT NULL;
   `);
 
   // Backfill rows written before the central collector: they all came from the
@@ -170,7 +188,8 @@ function init() {
     db.pragma('journal_mode = WAL');
     migrate();
 
-    insertStmt = db.prepare('INSERT INTO events (' + INSERT_COLS.join(', ') + ') VALUES (' +
+    // OR IGNORE: a retried event carries the same event_id and is stored once.
+    insertStmt = db.prepare('INSERT OR IGNORE INTO events (' + INSERT_COLS.join(', ') + ') VALUES (' +
       INSERT_COLS.map((c) => '@' + c).join(', ') + ')');
 
     ready = true;
@@ -423,7 +442,56 @@ function siteKeysSeen() {
   return db.prepare("SELECT DISTINCT site FROM events WHERE site IS NOT NULL ORDER BY site").all().map((r) => r.site);
 }
 
+// ---- small store for the sites that live on Cloudflare ---------------------
+// A site (namespace) keeps a few JSON documents (settings, content) and named
+// counters here, so the site itself needs no disk. Read and written only through
+// the token-guarded /api/store routes.
+
+function getDoc(ns, name) {
+  if (!ready) return null;
+  const r = db.prepare('SELECT body, updated_ts FROM store_docs WHERE ns = ? AND name = ?').get(ns, name);
+  if (!r) return null;
+  try { return { body: JSON.parse(r.body), updated_ts: r.updated_ts }; } catch (e) { return null; }
+}
+function putDoc(ns, name, body) {
+  if (!ready) return false;
+  db.prepare(`INSERT INTO store_docs (ns, name, body, updated_ts) VALUES (@ns, @name, @body, @ts)
+      ON CONFLICT(ns, name) DO UPDATE SET body = excluded.body, updated_ts = excluded.updated_ts`)
+    .run({ ns, name, body: JSON.stringify(body), ts: Date.now() });
+  return true;
+}
+function bumpCounter(ns, bucket, key, by) {
+  if (!ready) return false;
+  db.prepare(`INSERT INTO store_counters (ns, bucket, key, n, updated_ts) VALUES (@ns, @bucket, @key, @by, @ts)
+      ON CONFLICT(ns, bucket, key) DO UPDATE SET n = n + excluded.n, updated_ts = excluded.updated_ts`)
+    .run({ ns, bucket, key, by: by, ts: Date.now() });
+  return true;
+}
+/** { bucket: { key: n } } plus the latest update time. */
+function getCounters(ns) {
+  if (!ready) return { counters: {}, updated_ts: 0 };
+  const out = {};
+  let last = 0;
+  for (const r of db.prepare('SELECT bucket, key, n, updated_ts FROM store_counters WHERE ns = ?').all(ns)) {
+    (out[r.bucket] = out[r.bucket] || {})[r.key] = r.n;
+    if (r.updated_ts > last) last = r.updated_ts;
+  }
+  return { counters: out, updated_ts: last };
+}
+
+/** Last event time per site key, to flag a site that has gone quiet. Uses idx_events_site_ts. */
+function lastSeenBySite() {
+  if (!ready) return {};
+  const out = {};
+  for (const s of listSites()) {
+    const r = db.prepare('SELECT MAX(ts) AS ts FROM events WHERE site = ?').get(s.key);
+    out[s.key] = r && r.ts ? r.ts : null;
+  }
+  return out;
+}
+
 module.exports = {
   isReady, storageInfo, record, importLegacy, getDashboard, siteKeysSeen,
-  listSites, getSite, upsertSite, rotateSecret, SEED_SITES
+  listSites, getSite, upsertSite, rotateSecret, SEED_SITES,
+  getDoc, putDoc, bumpCounter, getCounters, lastSeenBySite
 };

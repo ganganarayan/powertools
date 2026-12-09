@@ -136,3 +136,24 @@ test('dashboard queries and templates', async () => {
   const sites = await ejs.renderFile(path.join(VIEWS, 'admin-sites.ejs'), { site, title: 't', sites: db.listSites(), ready: true, fmt: date.formatIST, collector: 'https://x', msg: '' });
   assert.match(sites, /assess360/);
 });
+
+test('a retried event (same eid) is stored once', () => {
+  const ev = { type: 'click', site: 'cosmetics', host: 'cosmetic.divineleads.io', path: '/', vid: 'vidretry01', eid: 'eidretry0001' };
+  const ctx = { ip: '1.2.3.4', ua: 'Mozilla/5.0 Chrome/130', origin: 'https://cosmetic.divineleads.io' };
+  assert.ok(ingest.ingest(ev, ctx).ok);
+  assert.ok(ingest.ingest(ev, ctx).ok);
+  const s = db.getDashboard({ from: 0, to: Date.now() + 60000, traffic: 'all', site: 'cosmetics' });
+  assert.strictEqual(s.perSite.find((x) => x.site === 'cosmetics').clicks, 1);
+});
+
+test('store docs and counters', () => {
+  assert.strictEqual(db.getDoc('cosmetics', 'settings'), null);
+  db.putDoc('cosmetics', 'settings', { a: 1 });
+  db.putDoc('cosmetics', 'settings', { a: 2 });
+  assert.deepStrictEqual(db.getDoc('cosmetics', 'settings').body, { a: 2 });
+  db.bumpCounter('cosmetics', 'pageViews', '/', 1);
+  db.bumpCounter('cosmetics', 'pageViews', '/', 5);
+  assert.strictEqual(db.getCounters('cosmetics').counters.pageViews['/'], 6);
+  assert.deepStrictEqual(db.getCounters('other').counters, {});
+  assert.ok(db.lastSeenBySite().cosmetics > 0);
+});

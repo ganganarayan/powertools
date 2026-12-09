@@ -33,6 +33,23 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
 }
 
+// Retry schedule for the collector call, in ms after the first try. All of it runs
+// in waitUntil after the page is already sent, and stays under the 30 s limit, so
+// it rides out a collector restart without the visitor ever waiting.
+const RETRY_MS = [2000, 6000, 15000];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function deliver(endpoint, event) {
+  const body = JSON.stringify(event);
+  for (let i = 0; i <= RETRY_MS.length; i++) {
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body });
+      if (r.status < 500 && r.status !== 429) return;
+    } catch (e) { /* network error: retry */ }
+    if (i < RETRY_MS.length) await sleep(RETRY_MS[i] - (i ? RETRY_MS[i - 1] : 0));
+  }
+}
+
 function isPageRequest(request, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   if (ASSET_RE.test(url.pathname)) return false;
@@ -75,15 +92,10 @@ export async function onRequest(context) {
         status: response.status,
         vid: vid,
         sid: sid,
-        isNew: isNew ? 1 : 0
+        isNew: isNew ? 1 : 0,
+        eid: newId()
       };
-      context.waitUntil(
-        fetch(String(env.ANALYTICS_URL).replace(/\/+$/, '') + '/api/event', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(event)
-        }).catch(() => {})
-      );
+      context.waitUntil(deliver(String(env.ANALYTICS_URL).replace(/\/+$/, '') + '/api/event', event).catch(() => {}));
     }
 
     const out = new Response(response.body, response);

@@ -30,7 +30,8 @@ app.set('views', path.join(__dirname, 'views'));
 // JSON body for events; text/plain too, because browsers send beacons as text/plain
 // to stay a CORS simple request.
 const jsonSmall = express.json({ limit: '32kb' });
-app.use((req, res, next) => (req.path === '/admin/import' ? next() : jsonSmall(req, res, next)));
+// /admin/import and /api/store parse their own (larger) bodies.
+app.use((req, res, next) => (req.path === '/admin/import' || req.path.startsWith('/api/store/') ? next() : jsonSmall(req, res, next)));
 app.use('/api/event', express.text({ type: 'text/plain', limit: '32kb' }));
 // Form body for the admin forms.
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
@@ -291,7 +292,7 @@ app.get('/admin', (req, res) => {
 app.get('/admin/sites', (req, res) => {
   if (!isAdmin(req)) return res.redirect('/admin/login');
   res.render('admin-sites', Object.assign({}, adminBase, {
-    title: 'Sites | Analytics', description: 'Sites', sites: db.listSites(), ready: db.isReady(),
+    title: 'Sites | Analytics', description: 'Sites', sites: db.listSites(), ready: db.isReady(), lastSeen: db.lastSeenBySite(),
     fmt: date.formatIST, collector: req.protocol + '://' + req.get('host'), msg: FILTER_TEXT(req.query.msg, 120)
   }));
 });
@@ -319,6 +320,67 @@ app.post('/admin/import', express.json({ limit: '20mb' }), (req, res) => {
   if (!isAdmin(req) && !isAdminBearer(req)) return res.status(401).json({ ok: false });
   const rows = Array.isArray(req.body) ? req.body : (req.body && req.body.events);
   res.json(Object.assign({ ok: true }, db.importLegacy(rows)));
+});
+
+// --- Store for sites hosted on Cloudflare -------------------------------------
+// STORE_TOKENS env: "ns=token" pairs, comma separated (e.g. cosmetics=...). Each
+// token opens only its own namespace. Platform infrastructure, so it stays in env.
+function storeTokens() {
+  const out = {};
+  String(process.env.STORE_TOKENS || '').split(',').forEach((pair) => {
+    const i = pair.indexOf('=');
+    if (i > 0) out[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
+  });
+  return out;
+}
+const NS_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
+const DOC_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+function storeAuth(req, res) {
+  const ns = String(req.params.ns || '');
+  const tok = storeTokens()[ns];
+  const h = String(req.headers.authorization || '');
+  if (!NS_RE.test(ns) || !tok || !h.startsWith('Bearer ') || !safeEqual(h.slice(7), tok)) {
+    res.status(401).json({ ok: false });
+    return null;
+  }
+  if (!db.isReady()) { res.status(503).json({ ok: false, error: 'storage not ready' }); return null; }
+  return ns;
+}
+const jsonStore = express.json({ limit: '512kb' });
+
+app.get('/api/store/:ns/docs/:name', (req, res) => {
+  const ns = storeAuth(req, res);
+  if (!ns) return;
+  if (!DOC_RE.test(req.params.name)) return res.status(400).json({ ok: false });
+  const d = db.getDoc(ns, req.params.name);
+  if (!d) return res.status(404).json({ ok: false });
+  res.json({ ok: true, body: d.body, updated_ts: d.updated_ts });
+});
+
+app.put('/api/store/:ns/docs/:name', jsonStore, (req, res) => {
+  const ns = storeAuth(req, res);
+  if (!ns) return;
+  if (!DOC_RE.test(req.params.name) || !req.body || typeof req.body !== 'object') return res.status(400).json({ ok: false });
+  db.putDoc(ns, req.params.name, req.body);
+  res.json({ ok: true });
+});
+
+app.post('/api/store/:ns/counters', jsonStore, (req, res) => {
+  const ns = storeAuth(req, res);
+  if (!ns) return;
+  const b = req.body || {};
+  const bucket = FILTER_TEXT(b.bucket, 40);
+  const key = FILTER_TEXT(b.key, 300);
+  const by = Number.isInteger(b.by) && b.by > 0 && b.by <= 100000 ? b.by : 1;
+  if (!DOC_RE.test(bucket) || !key) return res.status(400).json({ ok: false });
+  db.bumpCounter(ns, bucket, key, by);
+  res.json({ ok: true });
+});
+
+app.get('/api/store/:ns/counters', (req, res) => {
+  const ns = storeAuth(req, res);
+  if (!ns) return;
+  res.json(Object.assign({ ok: true }, db.getCounters(ns)));
 });
 
 // Simple health check for the platform

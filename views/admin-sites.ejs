@@ -43,7 +43,7 @@
   <div class="panel">
     <h2>Sites</h2>
     <div class="scroll"><table class="recent">
-      <thead><tr><th>Key</th><th>Name</th><th>Hosts</th><th>Secret (click to show)</th><th>Updated (IST)</th><th></th></tr></thead>
+      <thead><tr><th>Key</th><th>Name</th><th>Hosts</th><th>Secret (click to show)</th><th>Updated (IST)</th><th>Last event (IST)</th><th></th></tr></thead>
       <tbody>
         <% sites.forEach(function(s){ %>
         <tr>
@@ -52,6 +52,8 @@
           <td style="max-width:320px;"><%= s.hosts %></td>
           <td class="secret"><span onclick="this.classList.toggle('shown')"><%= s.secret %></span></td>
           <td style="white-space:nowrap;"><%= fmt(s.updated_ts) %></td>
+          <% var seen = typeof lastSeen !== 'undefined' && lastSeen ? lastSeen[s.key] : null; var quiet = !seen || (Date.now() - seen) > 86400000; %>
+          <td style="white-space:nowrap;" title="<%= quiet ? 'No event in the last 24 hours' : '' %>"><%= quiet ? '🟡 ' : '🟢 ' %><%= seen ? fmt(seen) : 'never' %></td>
           <td><form method="post" action="/admin/sites/<%= encodeURIComponent(s.key) %>/rotate" onsubmit="return confirm('Make a new secret for <%= s.key %>? The old one stops working at once.');"><button class="small" type="submit">New secret</button></form></td>
         </tr>
         <% }); %>
