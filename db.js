@@ -130,6 +130,7 @@ function migrate() {
       name       TEXT NOT NULL,
       hosts      TEXT NOT NULL DEFAULT '',
       secret     TEXT NOT NULL,
+      secret_off INTEGER NOT NULL DEFAULT 0,
       created_ts INTEGER NOT NULL,
       updated_ts INTEGER NOT NULL
     );
@@ -172,6 +173,10 @@ function migrate() {
     console.log('[analytics] backfilled ' + legacy.length + ' legacy events');
   }
   if (added.length) console.log('[analytics] added columns: ' + added.join(', '));
+
+  if (!db.prepare('PRAGMA table_info(sites)').all().some((c) => c.name === 'secret_off')) {
+    db.exec('ALTER TABLE sites ADD COLUMN secret_off INTEGER NOT NULL DEFAULT 0');
+  }
 
   const now = Date.now();
   const seed = db.prepare('INSERT OR IGNORE INTO sites (key, name, hosts, secret, created_ts, updated_ts) VALUES (@key, @name, @hosts, @secret, @ts, @ts)');
@@ -219,7 +224,7 @@ let sitesCache = null;
 function listSites() {
   if (!ready) return [];
   if (!sitesCache) {
-    sitesCache = db.prepare('SELECT key, name, hosts, secret, created_ts, updated_ts FROM sites ORDER BY key').all()
+    sitesCache = db.prepare('SELECT key, name, hosts, secret, secret_off, created_ts, updated_ts FROM sites ORDER BY key').all()
       .map((s) => Object.assign(s, { hostList: String(s.hosts || '').split(/[\s,]+/).map((h) => h.trim().toLowerCase()).filter(Boolean) }));
   }
   return sitesCache;
@@ -237,9 +242,23 @@ function upsertSite(key, name, hosts) {
   sitesCache = null;
   return true;
 }
+/** none (deleted), disabled or active. Only an active secret opens the ingest. */
+function secretState(site) {
+  return !site.secret ? 'none' : site.secret_off ? 'disabled' : 'active';
+}
+/** Disable, enable or delete a site's secret. Returns its new state, or null. */
+function changeSecret(key, step) {
+  const site = getSite(key);
+  if (!site || !site.secret) return null;
+  const next = { disable: [site.secret, 1], enable: [site.secret, 0], delete: ['', 0] }[step];
+  if (!next) return null;
+  db.prepare('UPDATE sites SET secret = ?, secret_off = ?, updated_ts = ? WHERE key = ?').run(next[0], next[1], Date.now(), key);
+  sitesCache = null;
+  return secretState(getSite(key));
+}
 function rotateSecret(key) {
   if (!ready) return false;
-  const r = db.prepare('UPDATE sites SET secret = @secret, updated_ts = @ts WHERE key = @key').run({ key, secret: newSecret(), ts: Date.now() });
+  const r = db.prepare('UPDATE sites SET secret = @secret, secret_off = 0, updated_ts = @ts WHERE key = @key').run({ key, secret: newSecret(), ts: Date.now() });
   sitesCache = null;
   return r.changes > 0;
 }
@@ -497,6 +516,6 @@ function lastSeenBySite() {
 
 module.exports = {
   isReady, storageInfo, record, importLegacy, getDashboard, siteKeysSeen,
-  listSites, getSite, upsertSite, rotateSecret, SEED_SITES,
+  listSites, getSite, upsertSite, rotateSecret, secretState, changeSecret, SEED_SITES,
   getDoc, putDoc, bumpCounter, getCounters, lastSeenBySite
 };

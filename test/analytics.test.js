@@ -90,6 +90,20 @@ test('ingest rules', () => {
   assert.ok(!JSON.stringify(r.row).includes('example.com'));
   db.record(r.row);
 
+  // A disabled or deleted secret opens nothing; enabling brings the same one back.
+  const signup = (secret) => ingest.normalize({ type: 'signup', site: 'assess360', email: 'a@example.com', vid: 'testvid0001' }, { ip: '1.1.1.1', secret }).status;
+  assert.strictEqual(db.changeSecret('assess360', 'disable'), 'disabled');
+  assert.strictEqual(signup(a.secret), 401);
+  assert.strictEqual(db.getSite('assess360').secret, a.secret);
+  assert.strictEqual(db.changeSecret('assess360', 'enable'), 'active');
+  assert.strictEqual(signup(a.secret), undefined);
+  assert.strictEqual(db.changeSecret('assess360', 'delete'), 'none');
+  assert.strictEqual(signup(a.secret), 401);
+  assert.strictEqual(signup(''), 401);
+  assert.strictEqual(db.changeSecret('assess360', 'enable'), null);
+  assert.ok(db.rotateSecret('assess360'));
+  assert.strictEqual(db.secretState(db.getSite('assess360')), 'active');
+
   r = ingest.ingest({ type: 'pageview', site: 'nope' }, {});
   assert.strictEqual(r.status, 400);
 
@@ -133,8 +147,9 @@ test('dashboard queries and templates', async () => {
   assert.match(html, /GPTBot/);
   assert.ok(!/\d{4}-\d{2}-\d{2}T/.test(html), 'no ISO timestamps for humans');
 
-  const sites = await ejs.renderFile(path.join(VIEWS, 'admin-sites.ejs'), { site, title: 't', sites: db.listSites(), ready: true, fmt: date.formatIST, collector: 'https://x', msg: '' });
+  const sites = await ejs.renderFile(path.join(VIEWS, 'admin-sites.ejs'), { site, title: 't', sites: db.listSites(), secretState: db.secretState, ready: true, fmt: date.formatIST, collector: 'https://x', msg: '' });
   assert.match(sites, /assess360/);
+  for (const s of db.listSites()) assert.ok(!sites.includes(s.secret), 'the page never holds a secret');
 });
 
 test('a retried event (same eid) is stored once', () => {

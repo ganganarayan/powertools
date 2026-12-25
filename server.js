@@ -292,7 +292,7 @@ app.get('/admin', (req, res) => {
 app.get('/admin/sites', (req, res) => {
   if (!isAdmin(req)) return res.redirect('/admin/login');
   res.render('admin-sites', Object.assign({}, adminBase, {
-    title: 'Sites | Analytics', description: 'Sites', sites: db.listSites(), ready: db.isReady(), lastSeen: db.lastSeenBySite(),
+    title: 'Sites | Analytics', description: 'Sites', sites: db.listSites(), secretState: db.secretState, ready: db.isReady(), lastSeen: db.lastSeenBySite(),
     fmt: date.formatIST, collector: req.protocol + '://' + req.get('host'), msg: FILTER_TEXT(req.query.msg, 120)
   }));
 });
@@ -313,6 +313,21 @@ app.post('/admin/sites/:key/rotate', (req, res) => {
   if (!isAdmin(req)) return res.redirect('/admin/login');
   const ok = db.rotateSecret(String(req.params.key));
   res.redirect('/admin/sites?msg=' + encodeURIComponent(ok ? 'New secret for ' + req.params.key + '. Update the app that uses it.' : 'Unknown site.'));
+});
+
+// The buttons beside a site secret. The page never holds the secret: view and copy
+// fetch it one click at a time.
+app.post('/admin/sites/:key/secret/:step', (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'Sign in again.' });
+  res.set('Cache-Control', 'no-store');
+  const key = String(req.params.key);
+  const step = req.params.step;
+  if (step === 'view' || step === 'copy') {
+    const site = db.getSite(key);
+    return site && site.secret ? res.json({ value: site.secret }) : res.status(400).json({ error: 'No secret is saved here.' });
+  }
+  const state = db.changeSecret(key, step);
+  return state ? res.json({ state: state }) : res.status(400).json({ error: 'That did not work. Reload the page.' });
 });
 
 // One-time import of the hub's pre-collector history (see docs/analytics-integration.md).
