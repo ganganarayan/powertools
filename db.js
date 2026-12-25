@@ -58,7 +58,7 @@ const EVENT_COLUMNS = {
 // so a host added here does NOT reach an existing database: add it in
 // /admin/sites too (prod was updated by hand on 09-12-2026).
 const SEED_SITES = [
-  { key: 'powertools', name: 'Power Tools hub', hosts: 'powertools.divineleads.io, powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, orbitq-powertools-staging.up.railway.app' },
+  { key: 'powertools', name: 'Power Tools hub', hosts: 'powertools.divineleads.io, powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, powertools.staging.divineleads.io' },
   { key: 'assess360', name: 'Assess360', hosts: 'assess360.divineleads.io, assess360.divineleads.guru, assess.divineleads.guru' },
   { key: 'avr', name: 'AVideoRouter', hosts: 'avr.divineleads.io, avr.divineleads.guru' },
   { key: 'vidapulse', name: 'VidaPulse', hosts: 'vidapulse.io, www.vidapulse.io, vidapulse-site.pages.dev, *.vidapulse-site.pages.dev' },
