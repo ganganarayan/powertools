@@ -48,7 +48,7 @@ test('robots allows AI crawlers in production only', () => {
   assert.match(prod, /User-agent: ClaudeBot\nAllow: \//);
   assert.match(prod, /Sitemap: https:\/\/powertools\.divineleads\.io\/sitemap\.xml/);
   assert.strictEqual(seo.robotsTxt(false), 'User-agent: *\nDisallow: /\n');
-  assert.ok(seo.pages().length >= 13);
+  assert.ok(seo.pages().length >= 12);
 });
 
 test('ingest rules', () => {

@@ -24,7 +24,7 @@ company.statement = `${company.trade} is operated by ${company.entity}.`;
 const site = {
   name: 'Power Tools for Business',
   domain: 'powertools.divineleads.io',
-  brandline: "Six tools that do what the popular apps can't — built for growing businesses by DivineLeads.",
+  brandline: "Five tools that do what the popular apps can't , built for growing businesses by DivineLeads.",
   assetVersion: '7'
 };
 
@@ -163,58 +163,13 @@ const tools = [
   },
 
   {
-    slug: 'revenue-os',
-    name: 'Revenue OS',
-    icon: '💰',
-    logo: '/logos/revenue-os.svg',
-    kicker: 'Revenue Operating System',
-    eyebrow: '💰 Revenue Operating System',
-    subject: 'Revenue%20OS%20-%20question',
-    appUrl: 'https://revenueos.divineleads.io',
-    metaTitle: 'Revenue OS: the revenue operating system for businesses',
-    metaDesc: 'Revenue OS runs lead capture, nurture, booking, payments with 0 transaction fee, upsells and LMS delivery in one revenue operating system.',
-    faq: { q: 'Is Revenue OS a CRM?', a: 'Revenue OS is a revenue operating system: lead capture, nurture, calendar booking, payments with 0 transaction fee, order bumps, upsells and LMS delivery run as one flow.' },
-    symptom: 'Your revenue lives in six disconnected apps — and nobody owns the number.',
-    cure: 'One system: capture → nurture → calendar → payment → LMS, <b>0 transaction fee</b>.',
-    tileLines: [
-      'You think "CRM." <b>It\'s not — it\'s your revenue operating system.</b>',
-      '<b>Lead-gen → nurture → calendar → payment → LMS delivery</b>, one flow — <b>0 transaction fee</b>.',
-      '<b>Revenue-generating systems built in</b> — order bumps, upsells, follow-up and one revenue dashboard.'
-    ],
-    lede: 'You hear "CRM" and tune out — <b>so let\'s be clear: this isn\'t a CRM, it\'s your revenue operating system.</b> Revenue OS carries a stranger from <b>lead-gen → nurture → calendar → payment → course delivery in your LMS</b> — with order bumps, upsells and <b>zero transaction fees</b>. Capture to cash to classroom, on one number.',
-    heroNote: 'Free to start · No credit card · The most-demanded tool by growing businesses',
-    whatTitle: 'The revenue engine, one system',
-    whatItDoes: [
-      '<b>Lead generation</b> — capture pages, forms and quiz hand-offs feed leads straight in.',
-      '<b>AI nurture</b> — follow-ups that qualify and warm leads without you babysitting a pipeline.',
-      '<b>Calendar &amp; booking</b> — leads book the call in-flow, no separate scheduler bolted on.',
-      '<b>Payment, 0 transaction fee</b> — take the sale in-flow, with order bumps and upsells built in.',
-      '<b>LMS delivery</b> — the course unlocks automatically the moment payment clears.',
-      '<b>One revenue dashboard</b> — every lead from first click to paying, enrolled student, on one number.'
-    ],
-    versus: {
-      title: 'Why not "just a CRM"?',
-      intro: "A CRM stores contacts and stops. You don't need a filing cabinet — you need the <b>system that makes the revenue</b> to run itself.",
-      named: ['Generic CRMs', 'Spreadsheets', 'Checkout + LMS glued together'],
-      points: [
-        'No more stitching a form tool, a payment tool and an LMS with fragile automations.',
-        'Payment, upsells and course access are <b>one continuous revenue flow</b>, not three logins.',
-        'Built around how you actually make money — not generic sales teams.'
-      ],
-      punch: "It's not a CRM — it's the system that makes the revenue."
-    },
-    ctaTitle: 'Run your whole revenue on one system.',
-    ctaText: 'Spin up Revenue OS free and connect lead-gen, payment and delivery — with zero transaction fees.'
-  },
-
-  {
     slug: 'cloud-copyz',
     name: 'Cloudz Copy',
     icon: '☁️',
     kicker: 'Cloud-to-Cloud Transfer',
     eyebrow: '☁️ Cloud-to-Cloud Transfer',
     subject: 'Cloudz%20Copy%20-%20question',
-    appUrl: 'https://cloudzcopy.divineleads.guru',
+    appUrl: 'https://cloudzcopy.divineleads.io',
     metaTitle: 'Cloudz Copy: move data between any two clouds, seamlessly',
     metaDesc: 'Cloudz Copy transfers and syncs data directly between any two clouds — Google Drive, Dropbox, OneDrive, S3 and more — with no downloading or re-uploading.',
     faq: { q: 'How does Cloudz Copy move files?', a: 'Cloudz Copy transfers and syncs data directly between two clouds such as Google Drive, Dropbox, OneDrive and S3, so nothing is downloaded to or re-uploaded from your computer.' },
@@ -301,7 +256,7 @@ const tools = [
 const policies = [
   { slug: 'privacy',    label: 'Privacy Policy',         title: 'Privacy Policy',              metaTitle: 'Privacy Policy | Power Tools for Business',              metaDesc: 'Privacy Policy for the Power Tools for Business suite by DivineLeads.' },
   { slug: 'terms',      label: 'Terms & Conditions',     title: 'Terms & Conditions',          metaTitle: 'Terms & Conditions | Power Tools for Business',          metaDesc: 'Terms and Conditions for the Power Tools for Business suite by DivineLeads.' },
-  { slug: 'refund',     label: 'Refund & Cancellation',  title: 'Refund & Cancellation Policy', metaTitle: 'Refund & Cancellation Policy | Power Tools for Business', metaDesc: 'Refund and Cancellation Policy for the Power Tools for Business suite by DivineLeads.' },
+  { slug: 'refund',     label: 'Refund & Cancellation',  title: 'Refund & Cancellation Policy', metaTitle: 'Refund & Cancellation Policy | Power Tools for Business', metaDesc: 'Payments are not refunded. Cancel any time and keep your plan until the end of the period you paid for.' },
   { slug: 'delivery',   label: 'Delivery Policy',        title: 'Service Delivery Policy',      metaTitle: 'Delivery Policy | Power Tools for Business',             metaDesc: 'Service Delivery Policy for the Power Tools for Business suite by DivineLeads. All products are digital and delivered electronically.' },
   { slug: 'cookies',    label: 'Cookie Policy',          title: 'Cookie Policy',               metaTitle: 'Cookie Policy | Power Tools for Business',               metaDesc: 'Cookie Policy for the Power Tools for Business suite by DivineLeads.' },
   { slug: 'disclaimer', label: 'Disclaimer',             title: 'Disclaimer',                  metaTitle: 'Disclaimer | Power Tools for Business',                  metaDesc: 'Disclaimer for the Power Tools for Business suite by DivineLeads.' }
