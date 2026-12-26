@@ -1,0 +1,42 @@
+# Looks at every live app from outside the servers. A failed run makes GitHub send its
+# "run failed" email. It lives in this repo because it is public: minutes are free here.
+# Scheduled runs use the main branch only.
+name: Live apps answer
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ask each app three times before calling it down
+        run: |
+          down=""
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            ok=""
+            for try in 1 2 3; do
+              code=$(curl -sS -L -o /dev/null -m 20 -w '%{http_code}' "$url" || true)
+              # 4xx still means that the app answers.
+              if [ "${code:-000}" -ge 200 ] && [ "$code" -lt 500 ]; then ok=1; break; fi
+              [ "$try" -lt 3 ] && sleep 40
+            done
+            echo "$name: $code"
+            [ -z "$ok" ] && down="$down $name($code)"
+          done <<'APPS'
+          ContentNonstop https://app.contentnonstop.divineleads.io/api/version
+          ContentNonstop-site https://contentnonstop.divineleads.io/
+          Assess360 https://assess360.divineleads.io/
+          Vidya https://vidya.applygitawisdom.com/api/version
+          VidaPulse https://app.vidapulse.io/
+          AI-Gita-Mentor https://app.applygitawisdom.com/
+          Video-Router https://avr.divineleads.io/
+          Cloudz-Copy https://cloudzcopy.divineleads.io/
+          Power-Tools https://analytics.divineleads.io/
+          APPS
+          if [ -n "$down" ]; then echo "::error::Not answering:$down"; exit 1; fi
