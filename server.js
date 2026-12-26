@@ -12,7 +12,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
-const { tools, policies, contact, site } = require('./data/site');
+const { tools, policies, contact, company, site } = require('./data/site');
 const db = require('./db');
 const util = require('./util');
 const seo = require('./lib/seo');
@@ -44,7 +44,7 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 // Pages served here log their pageview on the server (bots included), so the
 // browser script only records clicks.
 const base = {
-  tools, policies, contact, site,
+  tools, policies, contact, company, site,
   metaPixelId: process.env.META_PIXEL_ID || null,
   canonical: null,
   jsonLd: null,

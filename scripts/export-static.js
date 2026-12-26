@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const ejs = require('ejs');
-const { tools, policies, contact, site } = require('../data/site');
+const { tools, policies, contact, company, site } = require('../data/site');
 const seo = require('../lib/seo');
 
 const ROOT = path.join(__dirname, '..');
@@ -33,7 +33,7 @@ const analyticsUrl = (process.env.ANALYTICS_URL ||
   (isProd ? 'https://analytics.divineleads.io' : 'https://powertools.staging.divineleads.io')).replace(/\/+$/, '');
 
 const base = {
-  tools, policies, contact, site,
+  tools, policies, contact, company, site,
   metaPixelId: process.env.META_PIXEL_ID || null,
   canonical: null,
   jsonLd: null,

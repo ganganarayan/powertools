@@ -12,6 +12,15 @@ const contact = {
   email: 'support@divineleads.io'
 };
 
+/** Who runs the site: printed under every policy page and, as one line, in the footer. */
+const company = {
+  trade: 'Divine Leads SaaS',
+  entity: 'GND APPLY GITA WISDOM EDUCATION (OPC) PRIVATE LIMITED',
+  address: '306/55, 3RD LINE EXTENSION, BRAJA NAGAR, Brahampur, Dist: Ganjam, Odisha, 760001',
+  gstin: '21AALCG0546R1ZB'
+};
+company.statement = `${company.trade} is operated by ${company.entity}.`;
+
 const site = {
   name: 'Power Tools for Business',
   domain: 'powertools.divineleads.io',
@@ -298,4 +307,4 @@ const policies = [
   { slug: 'disclaimer', label: 'Disclaimer',             title: 'Disclaimer',                  metaTitle: 'Disclaimer | Power Tools for Business',                  metaDesc: 'Disclaimer for the Power Tools for Business suite by DivineLeads.' }
 ];
 
-module.exports = { contact, site, tools, policies };
+module.exports = { contact, company, site, tools, policies };
