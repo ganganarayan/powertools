@@ -68,7 +68,7 @@ const SEED_SITES = [
   { key: 'neural-acoustics', name: 'Neural Acoustics', hosts: 'neural-acoustics.com, www.neural-acoustics.com, neural-acoustics-site.ganganarayan-rns.workers.dev' },
   { key: 'cloudzcopy', name: 'Cloudz Copy', hosts: 'cloudzcopy.divineleads.guru' },
   { key: 'cosmetics', name: 'Cosmetic Divine Leads', hosts: 'cosmetic.divineleads.io, cosmetics.ganganarayan-rns.workers.dev, cosmetics-staging.ganganarayan-rns.workers.dev' },
-  { key: 'content360', name: 'Content Engine', hosts: 'content360.divineleads.io, app.content360.divineleads.io, content360.divineleads.guru, app.content360.divineleads.guru' }
+  { key: 'content360', name: 'ContentNonstop', hosts: 'contentnonstop.divineleads.io, app.contentnonstop.divineleads.io, content360.divineleads.io, app.content360.divineleads.io, content360.divineleads.guru, app.content360.divineleads.guru' }
 ];
 
 function newSecret() {
@@ -181,6 +181,11 @@ function migrate() {
   const now = Date.now();
   const seed = db.prepare('INSERT OR IGNORE INTO sites (key, name, hosts, secret, created_ts, updated_ts) VALUES (@key, @name, @hosts, @secret, @ts, @ts)');
   for (const s of SEED_SITES) seed.run({ key: s.key, name: s.name, hosts: s.hosts, secret: newSecret(), ts: now });
+
+  // Content360 became ContentNonstop on 26-12-2026: rename the saved site and add its new
+  // addresses in front of the saved ones, unless somebody renamed it by hand.
+  db.prepare("UPDATE sites SET name = 'ContentNonstop', hosts = 'contentnonstop.divineleads.io, app.contentnonstop.divineleads.io, ' || hosts, updated_ts = @ts WHERE key = 'content360' AND name = 'Content Engine' AND instr(hosts, 'contentnonstop') = 0")
+    .run({ ts: now });
 }
 
 const INSERT_COLS = ['ts', 'session_id', 'kind', 'path', 'tool', 'referrer', 'referrer_host',

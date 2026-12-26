@@ -243,18 +243,18 @@ const tools = [
 
   {
     slug: 'content-engine',
-    name: 'Content Engine',
-    alternateName: ['Content360'],
+    name: 'ContentNonstop',
+    alternateName: ['Content360', 'Content Engine'],
     icon: '📣',
     kicker: 'Always-On Social Media Engine',
     eyebrow: '📣 Always-On Social Media Engine',
     subtitle: 'A post every day on every channel, made and published for you',
-    subject: 'Content%20Engine%20-%20question',
-    appUrl: 'https://content360.divineleads.io',
+    subject: 'ContentNonstop%20-%20question',
+    appUrl: 'https://contentnonstop.divineleads.io',
     email: 'support@divineleads.io',
-    metaTitle: 'Content Engine: a post every day on every channel',
-    metaDesc: 'Content Engine makes a post every day from your videos or from nothing, publishes it to every channel after you approve, and turns comments into leads.',
-    faq: { q: 'What does Content Engine do?', a: 'Content Engine is a social media engine for brands and agencies. It makes a finished post every day from your videos or from nothing, publishes it after you approve, and turns keyword comments into leads.' },
+    metaTitle: 'ContentNonstop: a post every day on every channel',
+    metaDesc: 'ContentNonstop makes a post every day from your videos or from nothing, publishes it to every channel after you approve, and turns comments into leads.',
+    faq: { q: 'What does ContentNonstop do?', a: 'ContentNonstop is a social media engine for brands and agencies. It makes a finished post every day from your videos or from nothing, publishes it after you approve, and turns keyword comments into leads.' },
     symptom: 'You know you should post every day, but it is 11 PM and there is still no post.',
     cure: 'Makes the post, you press <b>Approve</b>, it goes out <b>everywhere</b>.',
     tileLines: [
@@ -262,7 +262,7 @@ const tools = [
       'You approve once, it publishes to <b>8 channels</b> every day: Instagram, Facebook, YouTube, TikTok, LinkedIn, Threads, X and Pinterest.',
       'Every keyword comment gets a <b>DM with a personal link</b>, so comments turn into leads.'
     ],
-    lede: 'Set it up once a month. Content Engine makes a finished post every day from your own videos, or from nothing at all, with copy, thumbnails in every size, voice and music. You press <b>Approve</b>. It publishes to every channel, reports what went live and turns comments into leads.',
+    lede: 'Set it up once a month. ContentNonstop makes a finished post every day from your own videos, or from nothing at all, with copy, thumbnails in every size, voice and music. You press <b>Approve</b>. It publishes to every channel, reports what went live and turns comments into leads.',
     heroNote: '7-day free trial · Priced in rupees · Cancel in one click',
     whatTitle: 'What it does',
     whatItDoes: [
@@ -278,8 +278,8 @@ const tools = [
       intro: 'Most social tools schedule the post <b>you</b> made. You still write, design, resize and upload every single one.',
       named: ['Buffer', 'Hootsuite', 'Later', 'ManyChat'],
       points: [
-        'Schedulers queue your posts. Content Engine <b>makes</b> them, then posts every day, even when you add nothing.',
-        'DM tools reply to comments but never make or post anything. Content Engine does both.',
+        'Schedulers queue your posts. ContentNonstop <b>makes</b> them, then posts every day, even when you add nothing.',
+        'DM tools reply to comments but never make or post anything. ContentNonstop does both.',
         'Take a live post down from every channel in one click, and see the real AI cost of every post.'
       ],
       punch: 'Stop making posts. Start revenue from posts.'
