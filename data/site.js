@@ -31,6 +31,60 @@ const site = {
 };
 
 const tools = [
+
+  {
+    slug: 'content-engine',
+    name: 'ContentNonstop',
+    alternateName: ['Content360', 'Content Engine'],
+    icon: '📣',
+    kicker: 'Always-On Social Media Engine',
+    eyebrow: '📣 Always-On Social Media Engine',
+    subtitle: 'A post every day on every channel, made and published for you',
+    subject: 'ContentNonstop%20-%20question',
+    appUrl: 'https://contentnonstop.divineleads.io',
+    email: 'support@divineleads.io',
+    metaTitle: 'ContentNonstop: a post every day on every channel',
+    metaDesc: 'ContentNonstop makes a post every day from your videos or from nothing, publishes it to every channel after you approve, and turns comments into leads.',
+    faq: { q: 'What does ContentNonstop do?', a: 'ContentNonstop is a social media engine for brands and agencies. It makes a finished post every day from your videos or from nothing, publishes it after you approve, and turns keyword comments into leads.' },
+    symptom: 'You know you should post every day, but it is 11 PM and there is still no post.',
+    cure: 'Makes the post, you press <b>Approve</b>, it goes out <b>everywhere</b>.',
+    tileLines: [
+      'Turns your videos, <b>or nothing at all</b>, into finished posts: copy, thumbnails, voice and music.',
+      'You approve once, it publishes to <b>8 channels</b> every day: Instagram, Facebook, YouTube, TikTok, LinkedIn, Threads, X and Pinterest.',
+      'Every keyword comment gets a <b>DM with a personal link</b>, so comments turn into leads.'
+    ],
+    lede: 'Set it up once a month. ContentNonstop makes a finished post every day from your own videos, or from nothing at all, with copy, thumbnails in every size, voice and music. You press <b>Approve</b>. It publishes to every channel, reports what went live and turns comments into leads.',
+    heroNote: 'From ₹969 a month, GST and AI included · Priced in rupees · Cancel in one click',
+    startNote: 'From ₹969 a month',
+    startLabel: 'See plans and get started',
+    pricing: {
+      url: 'https://contentnonstop.divineleads.io/pricing',
+      start: 'You pick a plan and your workspace is ready the moment you pay.',
+      plans: [['Clip Studio', '₹969 a month, GST and AI included'], ['Always-On Brand', '₹1,999 a month + 18% GST'], ['Always-On Pro', '₹3,999 a month + 18% GST'], ['Agency, per client', '₹2,799 a month + 18% GST']]
+    },
+    whatTitle: 'What it does',
+    whatItDoes: [
+      '<b>Three lanes, never a missed day</b>: your ready video first, then an AI video, then an image post.',
+      '<b>Makes the whole post</b>: AI copy, pictures, thumbnails in 16:9, 9:16 and 4:5, end card, voice and music.',
+      '<b>You stay in control</b>: Approve from the app or the daily email, or Disapprove with a reason and Remake.',
+      '<b>Publishes everywhere</b>: Instagram, Facebook, YouTube, TikTok, LinkedIn, Threads, X, Pinterest, with your link as the first comment.',
+      '<b>Comments become leads</b>: a keyword comment gets a DM with a personal link, and the Leads page shows who opened it.',
+      '<b>Fix mistakes fast</b>: retry only the failed channels, or take a post down from every platform at once.'
+    ],
+    versus: {
+      title: "What the others can't do",
+      intro: 'Most social tools schedule the post <b>you</b> made. You still write, design, resize and upload every single one.',
+      named: ['Buffer', 'Hootsuite', 'Later', 'ManyChat'],
+      points: [
+        'Schedulers queue your posts. ContentNonstop <b>makes</b> them, then posts every day, even when you add nothing.',
+        'DM tools reply to comments but never make or post anything. ContentNonstop does both.',
+        'Take a live post down from every channel in one click, and see the real AI cost of every post.'
+      ],
+      punch: 'Stop making posts. Start revenue from posts.'
+    },
+    ctaTitle: 'Your brand, posting every day, everywhere.',
+    ctaText: 'Cancel in one click, with no notice period. A 30-minute setup call connects your channels with you.'
+  },
   {
     slug: 'assess360',
     name: 'Assess360',
@@ -233,60 +287,6 @@ const tools = [
     },
     ctaTitle: 'Switch clouds without the download marathon.',
     ctaText: 'Ask for an account, connect MEGA and Google Drive, and pick the folder to copy.'
-  },
-
-  {
-    slug: 'content-engine',
-    name: 'ContentNonstop',
-    alternateName: ['Content360', 'Content Engine'],
-    icon: '📣',
-    kicker: 'Always-On Social Media Engine',
-    eyebrow: '📣 Always-On Social Media Engine',
-    subtitle: 'A post every day on every channel, made and published for you',
-    subject: 'ContentNonstop%20-%20question',
-    appUrl: 'https://contentnonstop.divineleads.io',
-    email: 'support@divineleads.io',
-    metaTitle: 'ContentNonstop: a post every day on every channel',
-    metaDesc: 'ContentNonstop makes a post every day from your videos or from nothing, publishes it to every channel after you approve, and turns comments into leads.',
-    faq: { q: 'What does ContentNonstop do?', a: 'ContentNonstop is a social media engine for brands and agencies. It makes a finished post every day from your videos or from nothing, publishes it after you approve, and turns keyword comments into leads.' },
-    symptom: 'You know you should post every day, but it is 11 PM and there is still no post.',
-    cure: 'Makes the post, you press <b>Approve</b>, it goes out <b>everywhere</b>.',
-    tileLines: [
-      'Turns your videos, <b>or nothing at all</b>, into finished posts: copy, thumbnails, voice and music.',
-      'You approve once, it publishes to <b>8 channels</b> every day: Instagram, Facebook, YouTube, TikTok, LinkedIn, Threads, X and Pinterest.',
-      'Every keyword comment gets a <b>DM with a personal link</b>, so comments turn into leads.'
-    ],
-    lede: 'Set it up once a month. ContentNonstop makes a finished post every day from your own videos, or from nothing at all, with copy, thumbnails in every size, voice and music. You press <b>Approve</b>. It publishes to every channel, reports what went live and turns comments into leads.',
-    heroNote: 'From ₹969 a month, GST and AI included · Priced in rupees · Cancel in one click',
-    startNote: 'From ₹969 a month',
-    startLabel: 'See plans and get started',
-    pricing: {
-      url: 'https://contentnonstop.divineleads.io/pricing',
-      start: 'You pick a plan and your workspace is ready the moment you pay.',
-      plans: [['Clip Studio', '₹969 a month, GST and AI included'], ['Always-On Brand', '₹1,999 a month + 18% GST'], ['Always-On Pro', '₹3,999 a month + 18% GST'], ['Agency, per client', '₹2,799 a month + 18% GST']]
-    },
-    whatTitle: 'What it does',
-    whatItDoes: [
-      '<b>Three lanes, never a missed day</b>: your ready video first, then an AI video, then an image post.',
-      '<b>Makes the whole post</b>: AI copy, pictures, thumbnails in 16:9, 9:16 and 4:5, end card, voice and music.',
-      '<b>You stay in control</b>: Approve from the app or the daily email, or Disapprove with a reason and Remake.',
-      '<b>Publishes everywhere</b>: Instagram, Facebook, YouTube, TikTok, LinkedIn, Threads, X, Pinterest, with your link as the first comment.',
-      '<b>Comments become leads</b>: a keyword comment gets a DM with a personal link, and the Leads page shows who opened it.',
-      '<b>Fix mistakes fast</b>: retry only the failed channels, or take a post down from every platform at once.'
-    ],
-    versus: {
-      title: "What the others can't do",
-      intro: 'Most social tools schedule the post <b>you</b> made. You still write, design, resize and upload every single one.',
-      named: ['Buffer', 'Hootsuite', 'Later', 'ManyChat'],
-      points: [
-        'Schedulers queue your posts. ContentNonstop <b>makes</b> them, then posts every day, even when you add nothing.',
-        'DM tools reply to comments but never make or post anything. ContentNonstop does both.',
-        'Take a live post down from every channel in one click, and see the real AI cost of every post.'
-      ],
-      punch: 'Stop making posts. Start revenue from posts.'
-    },
-    ctaTitle: 'Your brand, posting every day, everywhere.',
-    ctaText: 'Cancel in one click, with no notice period. A 30-minute setup call connects your channels with you.'
   }
 ];
 
@@ -301,8 +301,8 @@ const policies = [
 
 /** Pages about the business itself. Payment companies ask for these links on the main domain. */
 const infoPages = [
-  { slug: 'pricing', label: 'Pricing', title: 'Pricing', metaTitle: 'Pricing of every Divine Leads product', metaDesc: 'What Assess360, AVideoRouter, VidaPulse, Cloudz Copy and ContentNonstop cost, in rupees, with a link to the full price page of each product.' },
-  { slug: 'about', label: 'About us', title: 'About Divine Leads', metaTitle: 'About us | Divine Leads', metaDesc: 'Divine Leads makes web software for growing businesses: Assess360, AVideoRouter, VidaPulse, Cloudz Copy and ContentNonstop.' },
+  { slug: 'pricing', label: 'Pricing', title: 'Pricing', metaTitle: 'Pricing of every Divine Leads product', metaDesc: 'What ContentNonstop, Assess360, AVideoRouter, VidaPulse and Cloudz Copy cost, in rupees, with a link to the full price page of each product.' },
+  { slug: 'about', label: 'About us', title: 'About Divine Leads', metaTitle: 'About us | Divine Leads', metaDesc: 'Divine Leads makes web software for growing businesses: ContentNonstop, Assess360, AVideoRouter, VidaPulse and Cloudz Copy.' },
   { slug: 'contact', label: 'Contact us', title: 'Contact us', metaTitle: 'Contact us | Divine Leads', metaDesc: 'Email, WhatsApp and address of Divine Leads, for every product.' }
 ];
 
