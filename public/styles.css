@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Power Tools for Business — shared stylesheet
-   powertools.divineleads.io
+   Divine Leads, Power Tools for Business: shared stylesheet
+   divineleads.io
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap');
@@ -221,7 +221,7 @@ a:hover { text-decoration: underline; }
 
 /* ---------- footer ---------- */
 .footer { background: var(--surface); border-top: 1px solid var(--border); padding: 50px 0 30px; margin-top: 20px; }
-.footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px; }
+.footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 30px; }
 @media (max-width: 720px){ .footer .cols { grid-template-columns: 1fr; gap: 24px; } }
 .footer h4 { font-size: .82rem; text-transform: uppercase; letter-spacing:.08em; color: var(--muted); }
 .footer a { display: block; color: var(--muted); margin-bottom: 8px; font-size: .95rem; }
@@ -252,8 +252,27 @@ a:hover { text-decoration: underline; }
 
 /* FAQ, one question per tool */
 .faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.faq-item { background: #fff; border: 1px solid rgba(20, 20, 60, .08); border-radius: 14px; padding: 18px 20px; }
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
 .faq-item h3 { margin: 0 0 6px; font-size: 1.05rem; }
-.faq-item p { margin: 0; color: #4a4f63; line-height: 1.55; }
+.faq-item p { margin: 0; color: var(--muted); line-height: 1.55; }
 .faq-item a { font-weight: 600; white-space: nowrap; }
 @media (max-width: 720px) { .faq-list { grid-template-columns: 1fr; } }
+
+/* parent brand */
+.brand small { display: block; font-size: .7rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+.brand span { line-height: 1.15; }
+.tile-by { margin: -2px 0 12px; color: var(--muted); font-size: .88rem; }
+
+/* pricing and contact pages */
+.price-grid { margin: 30px 0 10px; }
+.price-grid .tile h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+.price-start { color: var(--muted); }
+.price-list { margin: 0 0 20px; }
+.price-list > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--border); font-size: .95rem; }
+.price-list dt { color: var(--muted); }
+.price-list dd { margin: 0; font-weight: 600; text-align: right; }
+.contact-page { max-width: 760px; margin: 24px auto 0; }
+.nav-links a.btn-primary { color: #fff; font-weight: 800; white-space: nowrap; }
+.nav-links a.btn-primary:hover { color: #fff; }
+.footer a.brand { display: flex; color: var(--text); font-size: 1.05rem; }
+@media (max-width: 720px) { .nav-links .btn { padding: 10px 16px; font-size: .9rem; } }

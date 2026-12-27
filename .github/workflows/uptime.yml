@@ -37,6 +37,7 @@ jobs:
           AI-Gita-Mentor https://app.applygitawisdom.com/
           Video-Router https://avr.divineleads.io/
           Cloudz-Copy https://cloudzcopy.divineleads.io/
+          Divine-Leads https://divineleads.io/
           Power-Tools https://analytics.divineleads.io/
           APPS
           if [ -n "$down" ]; then echo "::error::Not answering:$down"; exit 1; fi

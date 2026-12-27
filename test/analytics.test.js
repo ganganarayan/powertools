@@ -46,9 +46,10 @@ test('robots allows AI crawlers in production only', () => {
   const prod = seo.robotsTxt(true);
   assert.match(prod, /User-agent: GPTBot\nAllow: \//);
   assert.match(prod, /User-agent: ClaudeBot\nAllow: \//);
-  assert.match(prod, /Sitemap: https:\/\/powertools\.divineleads\.io\/sitemap\.xml/);
+  assert.match(prod, /Sitemap: https:\/\/divineleads\.io\/sitemap\.xml/);
   assert.strictEqual(seo.robotsTxt(false), 'User-agent: *\nDisallow: /\n');
-  assert.ok(seo.pages().length >= 12);
+  assert.ok(seo.pages().length >= 15);
+  ['/', '/about', '/contact', '/pricing', '/terms', '/privacy', '/refund'].forEach((p) => assert.ok(seo.pages().some((x) => x.path === p), p));
 });
 
 test('ingest rules', () => {
@@ -74,7 +75,7 @@ test('ingest rules', () => {
 
   // Browser click: Origin must be one of the site's hosts.
   r = ingest.ingest({ type: 'click', site: 'powertools', path: '/', href: 'https://assess360.divineleads.io/', text: 'Explore Assess360', vid: 'testvid0001', utm: { source: 'facebook' } },
-    { ip: '203.0.113.9', ua: 'Mozilla/5.0 Chrome/130', origin: 'https://powertools.divineleads.io' });
+    { ip: '203.0.113.9', ua: 'Mozilla/5.0 Chrome/130', origin: 'https://divineleads.io' });
   assert.ok(r.ok);
   r = ingest.ingest({ type: 'click', site: 'powertools', path: '/' }, { ip: '203.0.113.9', origin: 'https://other.example.com' });
   assert.strictEqual(r.status, 403);

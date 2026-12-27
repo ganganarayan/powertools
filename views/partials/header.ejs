@@ -1,18 +1,23 @@
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="/"><span class="mark">⚡</span> Power Tools for Business</a>
+    <a class="brand" href="/"><span class="mark">⚡</span> <span><%= site.name %><small><%= site.suite %></small></span></a>
     <nav class="nav-links">
       <% if (page === 'home') { %>
         <a href="/#tools">Tools</a>
-        <a href="/#contact">Contact</a>
-        <a class="btn btn-primary" href="/#tools">Start Free</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/about">About us</a>
+        <a href="/contact">Contact us</a>
+        <a class="btn btn-primary" href="/#tools">See the tools</a>
       <% } else if (page === 'tool') { %>
         <a href="/">← All tools</a>
+        <a href="/pricing">Pricing</a>
         <a href="#contact">Contact</a>
-        <a class="btn btn-primary" href="<%= tool.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= tool.slug %>">Start Free</a>
+        <a class="btn btn-primary" href="<%= tool.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= tool.slug %>">Open the tool</a>
       <% } else { %>
         <a href="/">← All tools</a>
-        <a class="btn btn-primary" href="/#contact">Contact</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/about">About us</a>
+        <a class="btn btn-primary" href="/contact">Contact us</a>
       <% } %>
     </nav>
   </div>

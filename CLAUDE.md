@@ -21,7 +21,7 @@ clone and gets nothing that was only configured on a machine.
   back: never deploy to them, and never run an app in both places at once.
 - Production runs on Hostinger, staging on Contabo. Video editing work also runs
   on Contabo, never on Hostinger.
-- This app: staging https://powertools.staging.divineleads.io, production https://analytics.divineleads.io.
+- This app: staging https://powertools.staging.divineleads.io, production https://analytics.divineleads.io (collector) and https://divineleads.io (the public pages, Cloudflare Pages project powertools; it must never redirect, Razorpay refuses that).
 - A push to orbitq deploys staging. A push to main
   deploys production where automatic deploy is on for the app in Coolify; check
   there that it ran, and start it by hand if it did not.

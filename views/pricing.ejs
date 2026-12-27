@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<%- include('partials/header', { page: 'policy' }) %>
+
+<div class="page-title"><div class="wrap"><div class="prose"><h1><%= pageTitle %></h1></div></div></div>
+
+<section class="section" style="padding-top:16px;">
+  <div class="wrap">
+    <div class="prose">
+      <p>Every Divine Leads product has its own plans and you pay only for the ones you use. Prices are in rupees. The product's own price page is the full and current list, and you see the final amount with GST before you pay.</p>
+    </div>
+    <div class="grid price-grid">
+      <% tools.forEach(function (t) { %>
+      <article class="tile">
+        <div class="kicker"><%= t.kicker %></div>
+        <h2><%= t.name %></h2>
+        <p class="price-start"><%= t.pricing.start %></p>
+        <% if (t.pricing.plans.length) { %>
+        <dl class="price-list">
+          <% t.pricing.plans.forEach(function (p) { %><div><dt><%= p[0] %></dt><dd><%= p[1] %></dd></div><% }); %>
+        </dl>
+        <% } %>
+        <div class="tile-foot">
+          <a class="btn btn-primary tile-btn" href="<%= t.pricing.url %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= t.slug %>"><%= t.pricing.plans.length ? 'All ' + t.name + ' plans' : 'Open ' + t.name %> →</a>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+    <div class="prose">
+      <h2>Paying and cancelling</h2>
+      <p>Payments are processed by third-party payment providers, and the tax invoice comes from <%= company.entity %>, GSTIN <%= company.gstin %>. You can cancel a subscription at any time and keep the plan until the end of the period you paid for. Payments are not refunded. The details are in the <a href="/refund">Refund &amp; Cancellation Policy</a> and the <a href="/delivery">Delivery Policy</a>.</p>
+      <p>Questions about a plan? <a href="/contact">Contact us</a>.</p>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

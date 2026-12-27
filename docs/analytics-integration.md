@@ -169,6 +169,10 @@ waits, and any error returns the original response untouched.
 
 ## The hub itself
 
+- Address: https://divineleads.io (www answers too). It is the parent page of all
+  products and must answer by itself, never with a redirect: Razorpay refuses a website
+  that redirects. powertools.divineleads.io forwards to it (functions/_middleware.js).
+
 - Cloudflare Pages project **powertools** (powertools-c0f.pages.dev), connected to
   GitHub ganganarayan/powertools. Production branch main, preview branch orbitq
   (orbitq.powertools-c0f.pages.dev).

@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<%- include('partials/header', { page: 'policy' }) %>
+
+<div class="page-title"><div class="wrap"><div class="prose"><h1><%= pageTitle %></h1></div></div></div>
+
+<section class="section" style="padding-top:16px;">
+  <div class="wrap">
+    <div class="prose">
+      <p>Write to us about any Divine Leads product, an invoice or a payment. <b>Put the name of the product in the subject line</b>, so that your message reaches the right person first.</p>
+    </div>
+    <div class="contact contact-page">
+      <div class="c-card"><div class="lbl">Email</div><div class="val"><!--email_off--><a href="mailto:<%= contact.email %>"><%= contact.email %></a><!--/email_off--></div></div>
+      <div class="c-card"><div class="lbl">Phone</div><div class="val"><a href="tel:+91<%= contact.wa %>">+91 <%= contact.wa %></a></div></div>
+      <div class="c-card"><div class="lbl">WhatsApp</div><div class="val"><a href="<%= contact.waLink %>">+91 <%= contact.wa %></a></div></div>
+    </div>
+    <article class="prose">
+<%- include('partials/company') %>    </article>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

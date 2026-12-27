@@ -12,7 +12,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
-const { tools, policies, contact, company, site } = require('./data/site');
+const { tools, policies, infoPages, contact, company, site } = require('./data/site');
 const db = require('./db');
 const util = require('./util');
 const seo = require('./lib/seo');
@@ -44,14 +44,14 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 // Pages served here log their pageview on the server (bots included), so the
 // browser script only records clicks.
 const base = {
-  tools, policies, contact, company, site,
+  tools, policies, infoPages, contact, company, site,
   metaPixelId: process.env.META_PIXEL_ID || null,
   canonical: null,
   jsonLd: null,
   analytics: { site: 'powertools', endpoint: '', pageviews: false }
 };
 
-const isProdHost = (req) => req.hostname === site.domain;
+const isProdHost = (req) => req.hostname === site.domain || req.hostname === 'www.' + site.domain;
 const isAnalyticsHost = (req) => /^analytics\./i.test(req.hostname || '');
 
 // --- Version (deploy verification) -------------------------------------------

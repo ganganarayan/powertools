@@ -58,7 +58,7 @@ const EVENT_COLUMNS = {
 // so a host added here does NOT reach an existing database: add it in
 // /admin/sites too (prod was updated by hand on 09-12-2026).
 const SEED_SITES = [
-  { key: 'powertools', name: 'Power Tools hub', hosts: 'powertools.divineleads.io, powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, powertools.staging.divineleads.io' },
+  { key: 'powertools', name: 'Divine Leads', hosts: 'divineleads.io, www.divineleads.io, powertools.divineleads.io, powertools.divineleads.guru, powertools-c0f.pages.dev, *.powertools-c0f.pages.dev, powertools.staging.divineleads.io' },
   { key: 'assess360', name: 'Assess360', hosts: 'assess360.divineleads.io, assess360.divineleads.guru, assess.divineleads.guru' },
   { key: 'avr', name: 'AVideoRouter', hosts: 'avr.divineleads.io, avr.divineleads.guru' },
   { key: 'vidapulse', name: 'VidaPulse', hosts: 'vidapulse.io, www.vidapulse.io, vidapulse-site.pages.dev, *.vidapulse-site.pages.dev' },
@@ -185,6 +185,11 @@ function migrate() {
   // Content360 became ContentNonstop on 26-12-2026: rename the saved site and add its new
   // addresses in front of the saved ones, unless somebody renamed it by hand.
   db.prepare("UPDATE sites SET name = 'ContentNonstop', hosts = 'contentnonstop.divineleads.io, app.contentnonstop.divineleads.io, ' || hosts, updated_ts = @ts WHERE key = 'content360' AND name = 'Content Engine' AND instr(hosts, 'contentnonstop') = 0")
+    .run({ ts: now });
+
+  // The hub moved from powertools.divineleads.io to divineleads.io itself: without these
+  // hosts the collector would refuse its pageviews and clicks.
+  db.prepare("UPDATE sites SET hosts = 'divineleads.io, www.divineleads.io, ' || hosts, updated_ts = @ts WHERE key = 'powertools' AND (', ' || hosts) NOT LIKE '%, divineleads.io%'")
     .run({ ts: now });
 }
 

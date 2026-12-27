@@ -8,10 +8,11 @@
     <% if (tool.subtitle) { %><p class="tool-sub"><%= tool.subtitle %></p><% } %>
     <p class="lede"><%- tool.lede %></p>
     <div class="hero-cta">
-      <a class="btn btn-primary btn-lg" id="start" href="<%= tool.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= tool.slug %>">Start free</a>
+      <a class="btn btn-primary btn-lg" id="start" href="<%= tool.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= tool.slug %>"><%= tool.startLabel %></a>
       <a class="btn btn-ghost btn-lg" href="/">See all tools</a>
     </div>
-    <p class="hero-note"><%= tool.heroNote %></p>
+    <p class="hero-note"><%= tool.heroNote %> · <a href="<%= tool.pricing.plans.length ? tool.pricing.url : '/pricing' %>">All prices</a></p>
+    <p class="hero-note"><%= tool.name %> is a product of <b><%= site.name %></b>.</p>
   </div>
 </section>
 
@@ -44,7 +45,7 @@
     <div class="cta-band">
       <h2><%- tool.ctaTitle %></h2>
       <p><%- tool.ctaText %></p>
-      <a class="btn btn-accent btn-lg" href="<%= tool.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= tool.slug %>">Get started free</a>
+      <a class="btn btn-accent btn-lg" href="<%= tool.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= tool.slug %>"><%= tool.startLabel %></a>
     </div>
   </div>
 </section>

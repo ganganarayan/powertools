@@ -57,8 +57,19 @@ function isPageRequest(request, url) {
   return true;
 }
 
+// The hub's address before it became the front page of divineleads.io. Its links keep
+// working: each one opens the same page on the new address. Cached for an hour only, so
+// that a step back does not leave visitors stuck.
+const OLD_HOST = 'powertools.divineleads.io';
+const NEW_HOST = 'divineleads.io';
+
 export async function onRequest(context) {
   const { request, env } = context;
+  const asked = new URL(request.url);
+  if (asked.hostname === OLD_HOST) {
+    asked.hostname = NEW_HOST;
+    return new Response(null, { status: 301, headers: { Location: asked.toString(), 'Cache-Control': 'max-age=3600' } });
+  }
   const response = await context.next();
 
   try {

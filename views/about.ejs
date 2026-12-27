@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<%- include('partials/header', { page: 'policy' }) %>
+
+<div class="page-title"><div class="wrap"><div class="prose"><h1><%= pageTitle %></h1></div></div></div>
+
+<section class="section" style="padding-top:16px;">
+  <div class="wrap">
+    <article class="prose">
+      <p><b>Divine Leads makes web software for growing businesses.</b> We build a tool when the popular apps leave a gap that costs a business leads, time or sales. Each tool does one job, has its own site and its own price, and can be used without the others.</p>
+
+      <h2>Our products</h2>
+      <ul>
+        <% tools.forEach(function (t) { %><li><b><a href="<%= t.appUrl %>" target="_blank" rel="noopener" data-track="tool_click" data-tool="<%= t.slug %>"><%= t.name %></a></b>: <%= t.metaDesc %></li>
+        <% }); %>
+      </ul>
+
+      <h2>How we work</h2>
+      <ul>
+        <li>Everything is delivered online. There is nothing to install and nothing is shipped.</li>
+        <li>Prices are public. You find them on the <a href="/pricing">Pricing</a> page.</li>
+        <li>Questions go to the people who build the tools, by email or WhatsApp. See <a href="/contact">Contact us</a>.</li>
+      </ul>
+<%- include('partials/company') %>    </article>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
