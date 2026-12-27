@@ -2,5 +2,5 @@
       <h2>Company details</h2>
       <p><b><%= company.statement %></b></p>
       <p>The tools on this site are <%= company.trade %> products. Your contract for them is with <%= company.entity %>, and payments for them are collected by that company.</p>
-      <p>Address: <%= company.address %><br>GSTIN: <%= company.gstin %><br>Email: <!--email_off--><a href="mailto:<%= contact.email %>"><%= contact.email %></a><!--/email_off--><br>Phone and WhatsApp: <a href="<%= contact.waLink %>">+91 <%= contact.wa %></a></p>
-      <p><b>Complaints:</b> Grievance Officer, <%= company.trade %>, <!--email_off--><a href="mailto:<%= contact.email %>?subject=Grievance"><%= contact.email %></a><!--/email_off-->, <a href="tel:+91<%= contact.wa %>">+91 <%= contact.wa %></a>.</p>
+      <p>Address: <%= company.address %><br>CIN: <%= company.cin %><br>GSTIN: <%= company.gstin %><br>Email: <!--email_off--><a href="mailto:<%= contact.email %>"><%= contact.email %></a><!--/email_off--><br>WhatsApp (messages only): <a href="<%= contact.waLink %>">+91 <%= contact.wa %></a></p>
+      <p><b>Complaints:</b> Grievance Officer, <%= company.trade %>, <!--email_off--><a href="mailto:<%= contact.email %>?subject=Grievance"><%= contact.email %></a><!--/email_off-->, WhatsApp <a href="<%= contact.waLink %>">+91 <%= contact.wa %></a>.</p>

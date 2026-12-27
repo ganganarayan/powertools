@@ -7,7 +7,8 @@
  */
 
 const contact = {
-  wa: '9356819176',
+  // For WhatsApp messages only, not for calls: never print it as a phone number.
+  wa: '93568 19176',
   waLink: 'https://wa.me/919356819176',
   email: 'support@divineleads.io'
 };
@@ -17,7 +18,8 @@ const company = {
   trade: 'Divine Leads SaaS',
   entity: 'GND APPLY GITA WISDOM EDUCATION (OPC) PRIVATE LIMITED',
   address: '306/55, 3RD LINE EXTENSION, BRAJA NAGAR, Brahampur, Dist: Ganjam, Odisha, 760001',
-  gstin: '21AALCG0546R1ZB'
+  gstin: '21AALCG0546R1ZB',
+  cin: 'U85499OD2024OPC045092'
 };
 company.statement = `${company.trade} is operated by ${company.entity}.`;
 
@@ -302,7 +304,7 @@ const policies = [
 const infoPages = [
   { slug: 'pricing', label: 'Pricing', title: 'Pricing', metaTitle: 'Pricing of every Divine Leads product', metaDesc: 'What Assess360, AVideoRouter, VidaPulse, Cloudz Copy and ContentNonstop cost, in rupees, with a link to the full price page of each product.' },
   { slug: 'about', label: 'About us', title: 'About Divine Leads', metaTitle: 'About us | Divine Leads', metaDesc: 'Divine Leads makes web software for growing businesses: Assess360, AVideoRouter, VidaPulse, Cloudz Copy and ContentNonstop.' },
-  { slug: 'contact', label: 'Contact us', title: 'Contact us', metaTitle: 'Contact us | Divine Leads', metaDesc: 'Email, phone, WhatsApp and address of Divine Leads, for every product.' }
+  { slug: 'contact', label: 'Contact us', title: 'Contact us', metaTitle: 'Contact us | Divine Leads', metaDesc: 'Email, WhatsApp and address of Divine Leads, for every product.' }
 ];
 
 module.exports = { infoPages, contact, company, site, tools, policies };
