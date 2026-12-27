@@ -18,8 +18,7 @@ const company = {
   trade: 'Divine Leads SaaS',
   entity: 'GND APPLY GITA WISDOM EDUCATION (OPC) PRIVATE LIMITED',
   address: '306/55, 3RD LINE EXTENSION, BRAJA NAGAR, Brahampur, Dist: Ganjam, Odisha, 760001',
-  gstin: '21AALCG0546R1ZB',
-  cin: 'U85499OD2024OPC045092'
+  gstin: '21AALCG0546R1ZB'
 };
 company.statement = `${company.trade} is operated by ${company.entity}.`;
 
